@@ -1,0 +1,35 @@
+# Spec, agent instructions, and skill files (per project instructions)
+spec.md
+AGENTS.md
+Agents.md
+agents.md
+SKILL.md
+**/skills/**/*.md
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Go build & test artifacts
+bin/
+dist/
+*.exe
+*.out
+coverage.out
+
+# Frontend & E2E
+web/dist/
+web/node_modules/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
