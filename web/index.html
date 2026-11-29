@@ -1,11 +1,40 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="neutral-dark" data-density="standard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Putrefied — Network Configuration Backup &amp; Compliance</title>
+    <title>Putrefied</title>
+    <script>
+      (function () {
+        var valid = {
+          'neutral-light': true,
+          'neutral-dark': true,
+          'github-light': true,
+          'github-dark': true,
+          'catppuccin-latte': true,
+          'catppuccin-mocha': true,
+          'gruvbox-light': true,
+          'gruvbox-dark': true
+        };
+        var pref = 'system';
+        var density = 'standard';
+        try {
+          pref = localStorage.getItem('putrefied.theme') || 'system';
+          density = localStorage.getItem('putrefied.density') || 'standard';
+        } catch (e) {}
+        var isDark =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved =
+          pref === 'system' ? (isDark ? 'neutral-dark' : 'neutral-light') : (valid[pref] ? pref : 'neutral-dark');
+        var lightThemes = { 'neutral-light': true, 'github-light': true, 'catppuccin-latte': true, 'gruvbox-light': true };
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.dataset.density = density === 'compact' ? 'compact' : 'standard';
+        root.style.colorScheme = lightThemes[resolved] ? 'light' : 'dark';
+      })();
+    </script>
   </head>
-  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500/30">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

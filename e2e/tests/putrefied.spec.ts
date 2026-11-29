@@ -130,13 +130,13 @@ test.describe('Putrefied Tier-1 Browser E2E', () => {
     await page.getByPlaceholder('^line vty').fill('^line vty');
     await page.getByPlaceholder('^\\s*transport input ssh$').fill('transport input.*telnet');
     await page.locator('form select').nth(1).selectOption('must_not_contain');
-    await page.getByPlaceholder(/hostname core-rtr-1/i).fill('line vty 5 15\n transport input telnet\n');
+    await page.getByLabel('Test config snippet').fill('line vty 5 15\n transport input telnet\n');
     await page.getByRole('button', { name: 'Test Rule' }).click();
     await expect(page.getByText('FAIL').first()).toBeVisible();
     await page.getByRole('button', { name: 'Cancel' }).click();
 
     // 6. Create Auditor user -> log out -> log in as Auditor -> verify redaction & hidden download
-    await page.getByRole('link', { name: 'Admin & Audit' }).click();
+    await page.getByRole('link', { name: 'Admin' }).click();
     await page.getByRole('button', { name: /create user/i }).click();
     await page.getByPlaceholder('netops-alice').fill(auditorName);
     await page.getByPlaceholder('••••••••').fill('AuditorPass123!');
@@ -154,7 +154,7 @@ test.describe('Putrefied Tier-1 Browser E2E', () => {
 
     // Auditor should not see Credentials or Admin nav links
     await expect(page.getByRole('link', { name: 'Credentials' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Admin & Audit' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
 
     await page.getByRole('link', { name: 'Devices' }).click();
     await expect(page).toHaveURL(/\/devices$/);
@@ -162,5 +162,16 @@ test.describe('Putrefied Tier-1 Browser E2E', () => {
     await expect(page.getByText(/redacted view/i)).toBeVisible();
     await expect(page.getByText('[REDACTED]').first()).toBeVisible();
     await expect(page.getByRole('link', { name: /download \.cfg/i })).toHaveCount(0);
+
+    // 7. Settings theme switcher & persistence
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await page.locator('[data-theme-option="catppuccin-mocha"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'catppuccin-mocha');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'catppuccin-mocha');
+    await page.locator('[data-theme-option="gruvbox-light"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'gruvbox-light');
+    await page.locator('[data-theme-option="system"]').click();
   });
 });

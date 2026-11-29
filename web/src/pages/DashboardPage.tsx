@@ -1,277 +1,328 @@
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { api } from '../api/client';
+import type { BackupJobDTO, DashboardSummaryDTO, DeviceViolationDTO } from '../api/types';
+import { JobStatusIndicator, SeverityTag } from '../components/Status';
 import {
-  Activity,
-  AlertCircle,
-  CheckCircle2,
-  Loader2,
-  Play,
-  RefreshCw,
-  Router,
-  ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react';
-import { api, ApiError } from '../api/client';
-import type { DashboardSummaryDTO } from '../api/types';
+  formatDuration,
+  formatRelativeTime,
+  formatTimestamp,
+  vendorLabel,
+} from '../lib/format';
+import {
+  Button,
+  EmptyState,
+  ErrorBanner,
+  MetricStrip,
+  PageHeader,
+} from '../components/ui';
 import { useAuth } from '../auth/AuthContext';
-import { JobStatusBadge } from '../components/Badges';
-
-function formatTimestamp(ts: string): string {
-  const d = new Date(ts);
-  return Number.isNaN(d.getTime()) ? ts : d.toLocaleString();
-}
 
 export function DashboardPage() {
   const { hasRole } = useAuth();
-  const canOperate = hasRole('operator', 'admin');
-
   const [summary, setSummary] = useState<DashboardSummaryDTO | null>(null);
+  const [violations, setViolations] = useState<DeviceViolationDTO[]>([]);
+  const [expandedJobId, setExpandedJobId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [backingUpAll, setBackingUpAll] = useState(false);
+  const [bannerMsg, setBannerMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [runningAll, setRunningAll] = useState(false);
-  const [banner, setBanner] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
 
-  const loadSummary = useCallback(async () => {
-    setError(null);
+  const load = useCallback(async () => {
     try {
-      const data = await api.dashboardSummary();
-      setSummary(data);
+      const [sumData, violData] = await Promise.all([
+        api.dashboardSummary(),
+        api.listViolations(),
+      ]);
+      setSummary(sumData);
+      setViolations(violData.items);
+      setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load dashboard summary');
+      setError(err instanceof Error ? err.message : 'Failed to load overview');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadSummary();
-  }, [loadSummary]);
+    void load();
+    const timer = window.setInterval(() => void load(), 10_000);
+    return () => window.clearInterval(timer);
+  }, [load]);
 
   async function handleBackupAll() {
-    setRunningAll(true);
-    setBanner(null);
+    setBackingUpAll(true);
+    setBannerMsg(null);
     try {
       const res = await api.backupAll();
-      setBanner({
-        kind: 'success',
-        text: `Backup run queued: ${res.queued} device(s) queued, ${res.skipped} skipped (already active or locked).`,
-      });
-      await loadSummary();
+      setBannerMsg(`Queued ${res.queued} backups (${res.skipped} skipped)`);
+      await load();
     } catch (err) {
-      setBanner({
-        kind: 'error',
-        text: err instanceof ApiError ? err.message : 'Failed to trigger fleet backup',
-      });
+      setError(err instanceof Error ? err.message : 'Backup all failed');
     } finally {
-      setRunningAll(false);
+      setBackingUpAll(false);
     }
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-100">Dashboard</h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            Fleet backup posture, compliance overview, and recent collector activity.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void loadSummary()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 transition-colors disabled:opacity-60"
+  function renderOutcome(job: BackupJobDTO) {
+    if (job.status === 'failed') {
+      const errText = job.error_code
+        ? `${job.error_code}${job.error_message ? `: ${job.error_message}` : ''}`
+        : job.error_message || 'Backup error';
+      return (
+        <span className="inline-flex items-center gap-1 text-[12px] text-[var(--err)] truncate max-w-[340px]">
+          {errText}
+        </span>
+      );
+    }
+    if (job.status === 'succeeded') {
+      if (job.changed === true) {
+        return (
+          <Link
+            to={`/devices/${job.device_id}`}
+            className="text-[12px] font-medium text-[var(--fg)] underline decoration-[var(--border)] underline-offset-2 hover:decoration-[var(--fg)]"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
+            New snapshot saved
+          </Link>
+        );
+      }
+      return <span className="text-[12px] text-[var(--fg-muted)]">No config change</span>;
+    }
+    if (job.status === 'running') {
+      return <span className="text-[12px] text-[var(--fg-secondary)]">Collecting config...</span>;
+    }
+    if (job.status === 'queued') {
+      return <span className="text-[12px] text-[var(--fg-muted)]">Waiting for worker</span>;
+    }
+    return <span className="text-[12px] text-[var(--fg-muted)]">Existing lease active</span>;
+  }
 
-          {canOperate && (
-            <button
-              type="button"
-              onClick={() => void handleBackupAll()}
-              disabled={runningAll}
-              className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-4 py-2 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {runningAll ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Play className="w-4 h-4" />
-              )}
-              <span>{runningAll ? 'Queueing...' : 'Run All Backups'}</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {banner && (
-        <div
-          role="status"
-          className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${
-            banner.kind === 'success'
-              ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-          }`}
-        >
-          {banner.kind === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-cyan-400" />
-          ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
-          )}
-          <span>{banner.text}</span>
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-        >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {loading && !summary ? (
-        <div className="flex items-center justify-center py-16 text-slate-400 text-sm gap-2">
-          <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
-          <span>Loading dashboard...</span>
-        </div>
-      ) : (
-        summary && (
+  return (
+    <div className="flex flex-1 flex-col">
+      <PageHeader
+        title="Overview"
+        meta={summary ? <span>{summary.enabled_devices} enabled of {summary.total_devices} devices</span> : null}
+        actions={
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
-                  <span>Total Devices</span>
-                  <Router className="w-4 h-4 text-cyan-400" />
-                </div>
-                <div className="mt-3 text-3xl font-bold text-slate-100">
-                  {summary.total_devices}
-                </div>
-                <div className="mt-1 text-xs text-slate-400">
-                  {summary.enabled_devices} enabled
-                </div>
-              </div>
+            <Button variant="ghost" size="sm" onClick={() => void load()} title="Refresh">
+              <RefreshCw size={14} strokeWidth={1.6} />
+              <span>Refresh</span>
+            </Button>
+            {hasRole('admin', 'operator') && (
+              <Button variant="primary" size="sm" onClick={handleBackupAll} disabled={backingUpAll}>
+                {backingUpAll ? 'Queueing...' : 'Backup All'}
+              </Button>
+            )}
+          </>
+        }
+      />
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
-                  <span>Compliant</span>
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div className="mt-3 text-3xl font-bold text-emerald-300">
-                  {summary.compliant_devices}
-                </div>
-                <div className="mt-1 text-xs text-slate-400">
-                  {summary.unknown_devices} unknown / pending
-                </div>
-              </div>
+      {summary && (
+        <MetricStrip
+          items={[
+            {
+              label: 'Total Devices',
+              value: summary.total_devices,
+              sub: `${summary.enabled_devices} enabled`,
+            },
+            {
+              label: 'Compliant',
+              value: summary.compliant_devices,
+              tone: summary.compliant_devices > 0 ? 'ok' : 'default',
+            },
+            {
+              label: 'Non-compliant',
+              value: summary.non_compliant_devices,
+              tone: summary.non_compliant_devices > 0 ? 'err' : 'default',
+            },
+            {
+              label: 'Failed (24h)',
+              value: summary.failed_jobs_24h,
+              tone: summary.failed_jobs_24h > 0 ? 'err' : 'default',
+            },
+            {
+              label: 'Queue',
+              value: summary.running_jobs + summary.queued_jobs,
+              sub: `${summary.running_jobs} running / ${summary.queued_jobs} queued`,
+              tone: summary.running_jobs > 0 ? 'warn' : 'default',
+            },
+          ]}
+        />
+      )}
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
-                  <span>Non-Compliant</span>
-                  <ShieldAlert className="w-4 h-4 text-rose-400" />
-                </div>
-                <div className="mt-3 text-3xl font-bold text-rose-300">
-                  {summary.non_compliant_devices}
-                </div>
-                <div className="mt-1 text-xs text-slate-400">
-                  Devices with open rule violations
-                </div>
-              </div>
+      <div className="flex-1 space-y-5 p-5">
+        {error && <ErrorBanner message={error} />}
+        {bannerMsg && (
+          <div className="rounded border border-[var(--border)] bg-[var(--bg-rail)] px-3 py-2 text-[12px] text-[var(--fg-secondary)]">
+            {bannerMsg}
+          </div>
+        )}
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
-                  <span>Active / Failed Jobs (24h)</span>
-                  <Activity className="w-4 h-4 text-cyan-400" />
-                </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-cyan-300">
-                    {summary.running_jobs + summary.queued_jobs}
-                  </span>
-                  <span className="text-slate-500 text-lg">/</span>
-                  <span
-                    className={`text-3xl font-bold ${
-                      summary.failed_jobs_24h > 0 ? 'text-rose-300' : 'text-slate-300'
-                    }`}
-                  >
-                    {summary.failed_jobs_24h}
-                  </span>
-                </div>
-                <div className="mt-1 text-xs text-slate-400">
-                  {summary.running_jobs} running · {summary.queued_jobs} queued
-                </div>
-              </div>
-            </div>
+        <section className="overflow-hidden rounded border border-[var(--border)] bg-[var(--bg-surface)]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-rail)] px-3.5 py-2">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--fg-secondary)]">
+              Recent Jobs
+            </h2>
+            <Link
+              to="/jobs"
+              className="text-[12px] text-[var(--fg-muted)] hover:text-[var(--fg)]"
+            >
+              All jobs
+            </Link>
+          </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-100">Recent Job Activity</h2>
-                <Link
-                  to="/jobs"
-                  className="text-xs font-medium text-cyan-400 hover:text-cyan-300 transition-colors"
-                >
-                  View all jobs
+          {loading ? (
+            <div className="px-4 py-6 text-[13px] text-[var(--fg-muted)]">Loading...</div>
+          ) : !summary || summary.recent_jobs.length === 0 ? (
+            <EmptyState
+              message="No backup jobs recorded yet."
+              action={
+                <Link to="/devices" className="text-[12px] font-medium text-[var(--fg)] underline">
+                  Add a device
                 </Link>
-              </div>
-
-              {summary.recent_jobs.length === 0 ? (
-                <div className="px-5 py-10 text-center text-sm text-slate-400">
-                  No backup jobs recorded yet.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                      <tr>
-                        <th className="px-4 py-3 font-medium">Device</th>
-                        <th className="px-4 py-3 font-medium">Trigger</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
-                        <th className="px-4 py-3 font-medium">Changed</th>
-                        <th className="px-4 py-3 font-medium">Error</th>
-                        <th className="px-4 py-3 font-medium">Created</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/80">
-                      {summary.recent_jobs.map((job) => (
-                        <tr key={job.id} className="hover:bg-slate-800/30 transition-colors">
-                          <td className="px-4 py-3 font-medium">
+              }
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Device</th>
+                    <th>Status</th>
+                    <th>Trigger</th>
+                    <th>Outcome</th>
+                    <th>Started</th>
+                    <th className="text-right">Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {summary.recent_jobs.map((job) => {
+                    const hasDetail = Boolean(job.error_message || job.error_code);
+                    const expanded = expandedJobId === job.id;
+                    return (
+                      <React.Fragment key={job.id}>
+                        <tr>
+                          <td className="font-mono text-[12px] text-[var(--fg-muted)] tabular-nums">
+                            #{job.id}
+                          </td>
+                          <td>
                             <Link
                               to={`/devices/${job.device_id}`}
-                              className="text-cyan-300 hover:text-cyan-200 hover:underline"
+                              className="font-medium text-[var(--fg)] hover:underline"
                             >
                               {job.device_name || job.device_id}
                             </Link>
                           </td>
-                          <td className="px-4 py-3 text-slate-300 capitalize">{job.trigger_type}</td>
-                          <td className="px-4 py-3">
-                            <JobStatusBadge status={job.status} />
+                          <td>
+                            <JobStatusIndicator status={job.status} />
                           </td>
-                          <td className="px-4 py-3 text-slate-300">
-                            {job.changed === true
-                              ? 'Yes'
-                              : job.changed === false
-                                ? 'No'
-                                : '-'}
+                          <td className="text-[12px] capitalize text-[var(--fg-secondary)]">
+                            {job.trigger_type}
                           </td>
-                          <td className="px-4 py-3 text-xs text-rose-300 max-w-xs truncate" title={job.error_message || undefined}>
-                            {job.error_message ? job.error_message : <span className="text-slate-500">-</span>}
+                          <td>
+                            <div className="flex items-center gap-1.5">
+                              {renderOutcome(job)}
+                              {hasDetail && (
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedJobId(expanded ? null : job.id)}
+                                  className="rounded p-0.5 text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]"
+                                  aria-label="Toggle error details"
+                                >
+                                  {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                                </button>
+                              )}
+                            </div>
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">
-                            {formatTimestamp(job.created_at)}
+                          <td
+                            className="font-mono text-[12px] text-[var(--fg-muted)] tabular-nums whitespace-nowrap"
+                            title={formatTimestamp(job.started_at || job.created_at)}
+                          >
+                            {formatRelativeTime(job.started_at || job.created_at)}
+                          </td>
+                          <td className="text-right font-mono text-[12px] text-[var(--fg-muted)] tabular-nums">
+                            {formatDuration(job.started_at, job.finished_at)}
                           </td>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                        {expanded && hasDetail && (
+                          <tr>
+                            <td colSpan={7} className="bg-[var(--bg-inset)] px-4 py-2.5">
+                              <pre className="whitespace-pre-wrap font-mono text-[12px] text-[var(--err)]">
+                                {job.error_code ? `[${job.error_code}] ` : ''}
+                                {job.error_message}
+                              </pre>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          </>
-        )
-      )}
+          )}
+        </section>
+
+        {violations.length > 0 && (
+          <section className="overflow-hidden rounded border border-[var(--border)] bg-[var(--bg-surface)]">
+            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-rail)] px-3.5 py-2">
+              <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--fg-secondary)]">
+                Open Compliance Violations ({violations.length})
+              </h2>
+              <Link
+                to="/compliance"
+                className="text-[12px] text-[var(--fg-muted)] hover:text-[var(--fg)]"
+              >
+                Open compliance center
+              </Link>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Device</th>
+                    <th>Vendor</th>
+                    <th>Rule</th>
+                    <th>Severity</th>
+                    <th>Citation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {violations.slice(0, 8).map((v) => {
+                    const first = v.result.details[0];
+                    return (
+                      <tr key={v.result.id}>
+                        <td>
+                          <Link
+                            to={`/devices/${v.device_id}`}
+                            className="font-medium text-[var(--fg)] hover:underline"
+                          >
+                            {v.device_name}
+                          </Link>
+                        </td>
+                        <td className="text-[12px] text-[var(--fg-secondary)]">
+                          {vendorLabel(v.vendor)}
+                        </td>
+                        <td className="text-[13px]">{v.result.rule_name}</td>
+                        <td>
+                          <SeverityTag severity={v.result.severity} />
+                        </td>
+                        <td className="font-mono text-[12px] text-[var(--fg-secondary)]">
+                          {first
+                            ? `${first.section ? `[${first.section}] ` : ''}${first.line ? `L${first.line}: ` : ''}${first.message}`
+                            : 'Rule failed'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

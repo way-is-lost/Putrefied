@@ -201,7 +201,11 @@ func (s *Store) EnqueueScheduledDue(ctx context.Context, now time.Time, jitterSe
 	for _, d := range due {
 		tag, err := tx.Exec(ctx, `
 			INSERT INTO backup_jobs (device_id, trigger_type, status, run_after)
-			VALUES ($1, 'scheduled', 'queued', $2)
+			SELECT $1, 'scheduled', 'queued', $2
+			WHERE NOT EXISTS (
+				SELECT 1 FROM backup_jobs b
+				WHERE b.device_id = $1 AND b.status IN ('queued', 'running')
+			)
 			ON CONFLICT (device_id) WHERE status = 'queued' AND trigger_type = 'scheduled'
 			DO NOTHING`, d.id, now)
 		if err != nil {

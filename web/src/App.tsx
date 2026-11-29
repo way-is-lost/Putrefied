@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
+import { ThemeProvider } from './theme/ThemeContext';
 import { Layout } from './components/Layout';
 import type { UserRole } from './api/types';
 import { LoginPage } from './pages/LoginPage';
@@ -12,12 +13,13 @@ import { CompliancePage } from './pages/CompliancePage';
 import { CredentialsPage } from './pages/CredentialsPage';
 import { JobsPage } from './pages/JobsPage';
 import { AdminPage } from './pages/AdminPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 function RequireAuth({ children, roles }: { children: React.ReactNode; roles?: UserRole[] }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-400 text-sm">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-[13px] text-[var(--fg-muted)]">
         Loading session...
       </div>
     );
@@ -33,43 +35,46 @@ function RequireAuth({ children, roles }: { children: React.ReactNode; roles?: U
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            element={
-              <RequireAuth>
-                <Layout />
-              </RequireAuth>
-            }
-          >
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/devices" element={<DevicesPage />} />
-            <Route path="/devices/:id" element={<DeviceDetailPage />} />
-            <Route path="/diff" element={<DiffViewerPage />} />
-            <Route path="/compliance" element={<CompliancePage />} />
-            <Route path="/jobs" element={<JobsPage />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
             <Route
-              path="/credentials"
               element={
-                <RequireAuth roles={['admin']}>
-                  <CredentialsPage />
+                <RequireAuth>
+                  <Layout />
                 </RequireAuth>
               }
-            />
-            <Route
-              path="/admin"
-              element={
-                <RequireAuth roles={['admin']}>
-                  <AdminPage />
-                </RequireAuth>
-              }
-            />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            >
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/devices" element={<DevicesPage />} />
+              <Route path="/devices/:id" element={<DeviceDetailPage />} />
+              <Route path="/diff" element={<DiffViewerPage />} />
+              <Route path="/compliance" element={<CompliancePage />} />
+              <Route path="/jobs" element={<JobsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route
+                path="/credentials"
+                element={
+                  <RequireAuth roles={['admin']}>
+                    <CredentialsPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequireAuth roles={['admin']}>
+                    <AdminPage />
+                  </RequireAuth>
+                }
+              />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

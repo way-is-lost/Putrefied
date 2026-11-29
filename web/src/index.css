@@ -1,10 +1,269 @@
 @import "tailwindcss";
 
 @layer base {
+  :root,
+  [data-theme="neutral-dark"] {
+    --bg-canvas: #0a0a0b;
+    --bg-rail: #111113;
+    --bg-surface: #141416;
+    --bg-hover: #1c1c1f;
+    --bg-inset: #0e0e10;
+    --border: #27272a;
+    --border-subtle: #1d1d20;
+    --fg: #f4f4f5;
+    --fg-secondary: #a1a1aa;
+    --fg-muted: #71717a;
+    --accent: #f4f4f5;
+    --accent-hover: #e4e4e7;
+    --accent-fg: #09090b;
+    --accent-tint: rgba(244, 244, 245, 0.08);
+    --ok: #22c55e;
+    --ok-tint: rgba(34, 197, 94, 0.12);
+    --warn: #eab308;
+    --warn-tint: rgba(234, 179, 8, 0.12);
+    --err: #ef4444;
+    --err-tint: rgba(239, 68, 68, 0.14);
+  }
+
+  [data-theme="neutral-light"] {
+    --bg-canvas: #ffffff;
+    --bg-rail: #fafafa;
+    --bg-surface: #ffffff;
+    --bg-hover: #f4f4f5;
+    --bg-inset: #f4f4f5;
+    --border: #e4e4e7;
+    --border-subtle: #f0f0f3;
+    --fg: #18181b;
+    --fg-secondary: #52525b;
+    --fg-muted: #71717a;
+    --accent: #18181b;
+    --accent-hover: #27272a;
+    --accent-fg: #ffffff;
+    --accent-tint: rgba(24, 24, 27, 0.07);
+    --ok: #16a34a;
+    --ok-tint: rgba(22, 163, 74, 0.1);
+    --warn: #b45309;
+    --warn-tint: rgba(180, 83, 9, 0.1);
+    --err: #dc2626;
+    --err-tint: rgba(220, 38, 38, 0.1);
+  }
+
+  [data-theme="github-light"] {
+    --bg-canvas: #ffffff;
+    --bg-rail: #f6f8fa;
+    --bg-surface: #ffffff;
+    --bg-hover: #f3f4f6;
+    --bg-inset: #f6f8fa;
+    --border: #d0d7de;
+    --border-subtle: #e5e9ef;
+    --fg: #1f2328;
+    --fg-secondary: #59636e;
+    --fg-muted: #656d76;
+    --accent: #0969da;
+    --accent-hover: #0860ca;
+    --accent-fg: #ffffff;
+    --accent-tint: rgba(9, 105, 218, 0.08);
+    --ok: #1a7f37;
+    --ok-tint: rgba(26, 127, 55, 0.1);
+    --warn: #9a6700;
+    --warn-tint: rgba(154, 103, 0, 0.1);
+    --err: #cf222e;
+    --err-tint: rgba(207, 34, 46, 0.1);
+  }
+
+  [data-theme="github-dark"] {
+    --bg-canvas: #0d1117;
+    --bg-rail: #161b22;
+    --bg-surface: #161b22;
+    --bg-hover: #1f242c;
+    --bg-inset: #0a0d12;
+    --border: #30363d;
+    --border-subtle: #21262d;
+    --fg: #e6edf3;
+    --fg-secondary: #9198a1;
+    --fg-muted: #7d8590;
+    --accent: #2f81f7;
+    --accent-hover: #388bfd;
+    --accent-fg: #ffffff;
+    --accent-tint: rgba(47, 129, 247, 0.14);
+    --ok: #3fb950;
+    --ok-tint: rgba(63, 185, 80, 0.12);
+    --warn: #d29922;
+    --warn-tint: rgba(210, 153, 34, 0.13);
+    --err: #f85149;
+    --err-tint: rgba(248, 81, 73, 0.14);
+  }
+
+  [data-theme="catppuccin-latte"] {
+    --bg-canvas: #eff1f5;
+    --bg-rail: #e6e9ef;
+    --bg-surface: #f5f7fa;
+    --bg-hover: #dce0e8;
+    --bg-inset: #e6e9ef;
+    --border: #ccd0da;
+    --border-subtle: #dce0e8;
+    --fg: #4c4f69;
+    --fg-secondary: #5c5f77;
+    --fg-muted: #6c6f85;
+    --accent: #1e66f5;
+    --accent-hover: #1958d8;
+    --accent-fg: #ffffff;
+    --accent-tint: rgba(30, 102, 245, 0.1);
+    --ok: #40a02b;
+    --ok-tint: rgba(64, 160, 43, 0.12);
+    --warn: #df8e1d;
+    --warn-tint: rgba(223, 142, 29, 0.12);
+    --err: #d20f39;
+    --err-tint: rgba(210, 15, 57, 0.11);
+  }
+
+  [data-theme="catppuccin-mocha"] {
+    --bg-canvas: #1e1e2e;
+    --bg-rail: #181825;
+    --bg-surface: #242436;
+    --bg-hover: #313244;
+    --bg-inset: #11111b;
+    --border: #313244;
+    --border-subtle: #28283b;
+    --fg: #cdd6f4;
+    --fg-secondary: #bac2de;
+    --fg-muted: #a6adc8;
+    --accent: #89b4fa;
+    --accent-hover: #74a8f8;
+    --accent-fg: #11111b;
+    --accent-tint: rgba(137, 180, 250, 0.13);
+    --ok: #a6e3a1;
+    --ok-tint: rgba(166, 227, 161, 0.13);
+    --warn: #f9e2af;
+    --warn-tint: rgba(249, 226, 175, 0.13);
+    --err: #f38ba8;
+    --err-tint: rgba(243, 139, 168, 0.15);
+  }
+
+  [data-theme="gruvbox-light"] {
+    --bg-canvas: #fbf1c7;
+    --bg-rail: #f2e5bc;
+    --bg-surface: #f9f5d7;
+    --bg-hover: #ebdbb2;
+    --bg-inset: #f2e5bc;
+    --border: #d5c4a1;
+    --border-subtle: #e5d5b0;
+    --fg: #3c3836;
+    --fg-secondary: #504945;
+    --fg-muted: #665c54;
+    --accent: #076678;
+    --accent-hover: #065564;
+    --accent-fg: #fbf1c7;
+    --accent-tint: rgba(7, 102, 120, 0.11);
+    --ok: #79740e;
+    --ok-tint: rgba(121, 116, 14, 0.12);
+    --warn: #b57614;
+    --warn-tint: rgba(181, 118, 20, 0.13);
+    --err: #9d0006;
+    --err-tint: rgba(157, 0, 6, 0.11);
+  }
+
+  [data-theme="gruvbox-dark"] {
+    --bg-canvas: #282828;
+    --bg-rail: #1d2021;
+    --bg-surface: #2e2b29;
+    --bg-hover: #3c3836;
+    --bg-inset: #1d2021;
+    --border: #3c3836;
+    --border-subtle: #32302f;
+    --fg: #ebdbb2;
+    --fg-secondary: #d5c4a1;
+    --fg-muted: #a89984;
+    --accent: #83a598;
+    --accent-hover: #719588;
+    --accent-fg: #1d2021;
+    --accent-tint: rgba(131, 165, 152, 0.14);
+    --ok: #b8bb26;
+    --ok-tint: rgba(184, 187, 38, 0.13);
+    --warn: #fabd2f;
+    --warn-tint: rgba(250, 189, 47, 0.13);
+    --err: #fb4934;
+    --err-tint: rgba(251, 73, 52, 0.15);
+  }
+
+  :root {
+    --cell-px: 12px;
+    --cell-py: 7px;
+  }
+
+  [data-density="compact"] {
+    --cell-px: 10px;
+    --cell-py: 4px;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
   body {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    background-color: var(--bg-canvas);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
   }
-  code, pre, .font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dense engineering table cells */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.data-table thead th {
+  padding: 6px var(--cell-px);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  background-color: var(--bg-rail);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: var(--cell-py) var(--cell-px);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover td {
+  background-color: var(--bg-hover);
 }
