@@ -37,6 +37,24 @@ services:
     networks:
       - net-internal
 
+  proxy:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.proxy
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-:443}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - net-internal
+
   mock-routers:
     profiles: ["lab"]
     build:
@@ -56,6 +74,8 @@ services:
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
 
 networks:
   net-internal:

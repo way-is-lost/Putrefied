@@ -1,0 +1,17 @@
+.git
+spec.md
+AGENTS.md
+Agents.md
+agents.md
+.env
+bin
+dist
+web/node_modules
+web/dist
+e2e/node_modules
+e2e/test-results
+e2e/playwright-report
+e2e/blob-report
+coverage.out
+*.exe
+*.out

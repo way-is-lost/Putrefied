@@ -1,0 +1,75 @@
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth/AuthContext';
+import { Layout } from './components/Layout';
+import type { UserRole } from './api/types';
+import { LoginPage } from './pages/LoginPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { DevicesPage } from './pages/DevicesPage';
+import { DeviceDetailPage } from './pages/DeviceDetailPage';
+import { DiffViewerPage } from './pages/DiffViewerPage';
+import { CompliancePage } from './pages/CompliancePage';
+import { CredentialsPage } from './pages/CredentialsPage';
+import { JobsPage } from './pages/JobsPage';
+import { AdminPage } from './pages/AdminPage';
+
+function RequireAuth({ children, roles }: { children: React.ReactNode; roles?: UserRole[] }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-400 text-sm">
+        Loading session...
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (roles && !roles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            element={
+              <RequireAuth>
+                <Layout />
+              </RequireAuth>
+            }
+          >
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/devices" element={<DevicesPage />} />
+            <Route path="/devices/:id" element={<DeviceDetailPage />} />
+            <Route path="/diff" element={<DiffViewerPage />} />
+            <Route path="/compliance" element={<CompliancePage />} />
+            <Route path="/jobs" element={<JobsPage />} />
+            <Route
+              path="/credentials"
+              element={
+                <RequireAuth roles={['admin']}>
+                  <CredentialsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <RequireAuth roles={['admin']}>
+                  <AdminPage />
+                </RequireAuth>
+              }
+            />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
