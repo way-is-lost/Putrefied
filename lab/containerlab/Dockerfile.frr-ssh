@@ -1,0 +1,18 @@
+FROM quay.io/frrouting/frr:10.2.1
+
+RUN apk add --no-cache openssh-server bash shadow sudo && \
+    ssh-keygen -A && \
+    mkdir -p /var/run/sshd && \
+    id admin >/dev/null 2>&1 || useradd -m -s /bin/bash -G frr,frrvty admin && \
+    echo "admin:admin123" | chpasswd && \
+    echo "admin ALL=(ALL) NOPASSWD: /usr/bin/vtysh" >> /etc/sudoers && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+    sed -i 's/#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config && \
+    echo 'export PS1="\u@\h:\w\$ "' >> /home/admin/.bashrc && \
+    echo "service integrated-vtysh-config" > /etc/frr/vtysh.conf
+
+COPY frr-entrypoint.sh /usr/local/bin/frr-entrypoint.sh
+RUN chmod +x /usr/local/bin/frr-entrypoint.sh
+
+EXPOSE 22
+ENTRYPOINT ["/usr/local/bin/frr-entrypoint.sh"]
