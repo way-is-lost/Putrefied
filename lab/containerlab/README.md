@@ -2,22 +2,29 @@
 
 This topology verifies Putrefied's `scrapligo/v2` SSH/PTY driver against real public Network OS containers outside the Tier-1 Go mock routers.
 
-> **Note:** Containerlab requires Linux (native Linux host or WSL2 Ubuntu with Docker integration). Tier-1 verification does not depend on Tier-2.
+> **Note:** Containerlab requires Linux (native Linux host or WSL2 Ubuntu with Docker Desktop WSL integration). Tier-1 verification does not depend on Tier-2.
 
 ## Prerequisites
 
-1. Linux host or WSL2 Ubuntu with Docker Engine / Docker Desktop integration enabled (`Docker Desktop -> Settings -> Resources -> WSL Integration -> Ubuntu`).
+1. Linux host or WSL2 `Ubuntu` with Docker Desktop WSL integration enabled (`Docker Desktop -> Settings -> Resources -> WSL Integration -> Ubuntu`).
 2. [Containerlab](https://containerlab.dev/install/) (`clab`):
    ```bash
    bash -c "$(curl -sL https://get.containerlab.dev)"
    ```
+3. *(Optional, for non-interactive deploys from Windows via `wsl -d Ubuntu`)* Allow passwordless `sudo containerlab`:
+   ```bash
+   echo "$USER ALL=(root) NOPASSWD: /usr/bin/containerlab" | sudo tee /etc/sudoers.d/containerlab >/dev/null
+   ```
 
 ## Deploy & Verify
 
-1. Build the FRR-with-SSH image and deploy the topology:
+From WSL2 `Ubuntu` directly inside the mounted workspace (no manual copying needed):
+
+1. Build the FRR-with-SSH and Putrefied backend images, and deploy the topology:
    ```bash
-   cd lab/containerlab
+   cd /mnt/c/Users/N/Projects/AdvancedTrys/ProjectPutrified/lab/containerlab
    docker build -t putrefied-frr-ssh:latest -f Dockerfile.frr-ssh .
+   docker build -t putrefied-backend:latest -f ../../deploy/Dockerfile.backend ../..
    sudo containerlab deploy -t topology.clab.yml
    ```
 2. Run the Putrefied `scrapligo/v2` protocol verification script against `srl1` (`nokia_srlinux`) and `frr1` (`frr`):
@@ -28,6 +35,12 @@ This topology verifies Putrefied's `scrapligo/v2` SSH/PTY driver against real pu
    ```bash
    sudo containerlab destroy -t topology.clab.yml --cleanup
    ```
+
+Or run `./verify.sh` directly from Windows PowerShell against an already-deployed lab:
+
+```powershell
+wsl -d Ubuntu -- bash -lc "cd /mnt/c/Users/N/Projects/AdvancedTrys/ProjectPutrified/lab/containerlab && ./verify.sh"
+```
 
 ## Optional: Arista cEOS Hook
 

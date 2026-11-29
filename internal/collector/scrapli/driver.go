@@ -4,6 +4,7 @@ package scrapli
 
 import (
 	"context"
+	_ "embed"
 	"errors"
 	"fmt"
 	"os"
@@ -25,9 +26,14 @@ const (
 	legacySSHArgs    = "-o KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group1-sha1 -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa -o Ciphers=+aes128-cbc,3des-cbc"
 )
 
+//go:embed frr_definition.yaml
+var frrDefinitionYAML []byte
+
 type vendorSpec struct {
-	platform    scrapligocli.PlatformName
-	readCommand string
+	platform       scrapligocli.PlatformName
+	definitionName string
+	definitionYAML []byte
+	readCommand    string
 }
 
 var vendorSpecs = map[string]vendorSpec{
@@ -48,8 +54,9 @@ var vendorSpecs = map[string]vendorSpec{
 		readCommand: "info flat",
 	},
 	collector.VendorFRR: {
-		platform:    scrapligocli.CumulusVtysh,
-		readCommand: "show running-config",
+		definitionName: "frr",
+		definitionYAML: frrDefinitionYAML,
+		readCommand:    "show running-config",
 	},
 }
 
@@ -139,8 +146,13 @@ func openSession(
 		extraArgs += " " + legacySSHArgs
 	}
 
+	defOpt := scrapligooptions.WithDefinitionFileOrName(spec.platform)
+	if len(spec.definitionYAML) > 0 {
+		defOpt = scrapligooptions.WithDefinitionContent(spec.definitionName, spec.definitionYAML)
+	}
+
 	opts := []scrapligooptions.Option{
-		scrapligooptions.WithDefinitionFileOrName(spec.platform),
+		defOpt,
 		scrapligooptions.WithTransportBin(),
 		scrapligooptions.WithBinTransportBinOverride(sshBinPath),
 		scrapligooptions.WithPort(uint16(port)), //nolint:gosec // Port bounds validated in [1, 65535] above.
