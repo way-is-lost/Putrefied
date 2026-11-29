@@ -77,11 +77,12 @@ func VerifyPassword(password, encodedHash string) (bool, error) {
 	}
 
 	expectedHash, err := base64.RawStdEncoding.DecodeString(parts[5])
-	if err != nil || len(expectedHash) == 0 {
+	if err != nil || len(expectedHash) == 0 || len(expectedHash) > 128 {
 		return false, errors.New("malformed argon2id digest")
 	}
 
-	actualHash := argon2.IDKey([]byte(password), salt, iterations, memory, threads, uint32(len(expectedHash)))
+	keyLen := uint32(len(expectedHash)) //nolint:gosec // Bounded by len(expectedHash) <= 128 above.
+	actualHash := argon2.IDKey([]byte(password), salt, iterations, memory, threads, keyLen)
 	defer clear(actualHash)
 
 	return subtle.ConstantTimeCompare(actualHash, expectedHash) == 1, nil

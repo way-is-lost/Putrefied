@@ -107,7 +107,7 @@ func (p *Pool) executeWithLease(ctx context.Context, workerID string, job *stora
 			case <-heartbeatCtx.Done():
 				return
 			case <-ticker.C:
-				renewCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				renewCtx, cancel := context.WithTimeout(heartbeatCtx, 5*time.Second)
 				err := p.store.RenewLease(renewCtx, job.ID, workerID, p.leaseDuration)
 				cancel()
 				if err != nil {

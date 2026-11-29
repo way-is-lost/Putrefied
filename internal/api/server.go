@@ -59,7 +59,6 @@ func NewServer(cfg ServerConfig) *Server {
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
 	r.Use(middleware.Recoverer)
 	r.Use(bodyLimitMiddleware(maxBodyBytes))
 	r.Use(s.accessLogMiddleware)

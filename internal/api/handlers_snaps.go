@@ -251,9 +251,10 @@ func (s *Server) handleDownloadSnapshot(w http.ResponseWriter, r *http.Request) 
 	safeName := sanitizeFilename(dev.Name)
 	filename := fmt.Sprintf("%s-%s.cfg", safeName, snap.CreatedAt.UTC().Format("20060102T150405Z"))
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte(plain))
+	_, _ = w.Write([]byte(plain)) //nolint:gosec // Intentional raw plaintext .cfg download served as attachment.
 }
 
 func sanitizeFilename(name string) string {

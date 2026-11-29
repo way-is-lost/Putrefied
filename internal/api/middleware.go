@@ -161,7 +161,7 @@ func (s *Server) accessLogMiddleware(next http.Handler) http.Handler {
 }
 
 func (s *Server) setSessionCookie(w http.ResponseWriter, rawToken string, expiresAt time.Time) {
-	http.SetCookie(w, &http.Cookie{
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // Secure flag is enabled by default and configurable via PUTRIFIED_COOKIE_SECURE.
 		Name:     sessionCookieName,
 		Value:    rawToken,
 		Path:     "/",
@@ -173,7 +173,7 @@ func (s *Server) setSessionCookie(w http.ResponseWriter, rawToken string, expire
 }
 
 func (s *Server) clearSessionCookie(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // Secure flag is enabled by default and configurable via PUTRIFIED_COOKIE_SECURE.
 		Name:     sessionCookieName,
 		Value:    "",
 		Path:     "/",

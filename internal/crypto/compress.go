@@ -100,7 +100,7 @@ func Decompress(codec string, compressed []byte, maxBytes int64) ([]byte, error)
 		if err != nil {
 			return nil, fmt.Errorf("gzip init reader: %w", err)
 		}
-		defer r.Close()
+		defer func() { _ = r.Close() }()
 		return readBounded(r, maxBytes)
 
 	case CodecNone:
