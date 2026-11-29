@@ -163,6 +163,18 @@ func (kr *KeyRing) Encrypt(aad []byte, plaintext []byte) (keyVersion int, blob [
 	return version, blob, nil
 }
 
+// EncryptWithVersion seals plaintext under a specific keyVersion and a fresh 12-byte random nonce.
+func (kr *KeyRing) EncryptWithVersion(keyVersion int, aad []byte, plaintext []byte) ([]byte, error) {
+	kr.mu.RLock()
+	aead, ok := kr.keys[keyVersion]
+	kr.mu.RUnlock()
+
+	if !ok {
+		return nil, fmt.Errorf("unknown key version %d", keyVersion)
+	}
+	return sealWithAEAD(aead, aad, plaintext)
+}
+
 // Decrypt opens blob using the DEK for keyVersion and verifies aad.
 func (kr *KeyRing) Decrypt(keyVersion int, aad []byte, blob []byte) ([]byte, error) {
 	kr.mu.RLock()

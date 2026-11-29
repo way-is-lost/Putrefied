@@ -16,6 +16,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"putrified/internal/api"
 	"putrified/internal/branding"
 	"putrified/internal/collector/scrapli"
 	"putrified/internal/compliance"
@@ -112,7 +113,20 @@ func main() {
 	}
 
 	if cfg.Mode == config.ModeAPI || cfg.Mode == config.ModeAll {
-		srv := buildPlaceholderHTTPServer(cfg, store)
+		apiSrv := api.NewServer(api.ServerConfig{
+			Store:        store,
+			Driver:       scrapli.NewDriver(),
+			KeyRing:      keyRing,
+			SSHTimeout:   cfg.SSHTimeout,
+			SessionTTL:   cfg.SessionTTL,
+			CookieSecure: cfg.CookieSecure,
+			Logger:       logger,
+		})
+		srv := &http.Server{
+			Addr:              cfg.HTTPAddr,
+			Handler:           apiSrv.Handler(),
+			ReadHeaderTimeout: 10 * time.Second,
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -344,26 +358,4 @@ func runResetPassword(args []string, logger *slog.Logger) error {
 
 	logger.Info("password reset complete", "username", u.Username)
 	return nil
-}
-
-func buildPlaceholderHTTPServer(cfg config.Config, store *storage.Store) *http.Server {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/api/v1/healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"ok"}`))
-	})
-	mux.HandleFunc("/api/v1/readyz", func(w http.ResponseWriter, r *http.Request) {
-		if err := store.Ping(r.Context()); err != nil {
-			w.WriteHeader(http.StatusServiceUnavailable)
-			_, _ = w.Write([]byte(`{"status":"unavailable"}`))
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"ready"}`))
-	})
-	return &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           mux,
-		ReadHeaderTimeout: 10 * time.Second,
-	}
 }
