@@ -13,9 +13,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"putrified/internal/collector"
-	"putrified/internal/crypto"
-	"putrified/internal/storage"
+	"putrefied/internal/collector"
+	"putrefied/internal/crypto"
+	"putrefied/internal/storage"
 )
 
 type fakeDriver struct {

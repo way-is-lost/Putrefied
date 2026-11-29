@@ -6,7 +6,7 @@ const CISCO_CFG_PATH = path.resolve(__dirname, '../../testdata/configs/cisco_ios
 const ADMIN_USER = process.env.INITIAL_ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.INITIAL_ADMIN_PASS || 'ChangeMeNow123!';
 
-test.describe('Putrified Tier-1 Browser E2E', () => {
+test.describe('Putrefied Tier-1 Browser E2E', () => {
   let originalCiscoCfg = '';
 
   test.beforeAll(() => {

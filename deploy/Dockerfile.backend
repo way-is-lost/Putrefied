@@ -12,8 +12,8 @@ COPY . .
 
 RUN mkdir -p /out && \
     go build -trimpath -ldflags="-s -w" -o /out/smoke-test ./cmd/smoke-test && \
-    if [ -d ./cmd/putrified ]; then \
-      go build -trimpath -ldflags="-s -w" -o /out/putrified ./cmd/putrified; \
+    if [ -d ./cmd/putrefied ]; then \
+      go build -trimpath -ldflags="-s -w" -o /out/putrefied ./cmd/putrefied; \
     fi
 
 FROM debian:bookworm-slim
@@ -21,8 +21,8 @@ FROM debian:bookworm-slim
 RUN apt-get update && \
     apt-get install -y --no-install-recommends ca-certificates openssh-client && \
     rm -rf /var/lib/apt/lists/* && \
-    groupadd --gid 10001 --system putrified && \
-    useradd --uid 10001 --gid 10001 --system --home-dir /app --shell /usr/sbin/nologin putrified && \
+    groupadd --gid 10001 --system putrefied && \
+    useradd --uid 10001 --gid 10001 --system --home-dir /app --shell /usr/sbin/nologin putrefied && \
     mkdir -p /app/cache && \
     chown -R 10001:10001 /app
 
@@ -35,4 +35,4 @@ ENV XDG_CACHE_HOME=/app/cache \
 WORKDIR /app
 USER 10001:10001
 
-CMD ["/usr/local/bin/putrified"]
+CMD ["/usr/local/bin/putrefied"]

@@ -14,12 +14,12 @@ import (
 
 	"github.com/go-chi/chi/v5/middleware"
 
-	"putrified/internal/crypto"
-	"putrified/internal/storage"
+	"putrefied/internal/crypto"
+	"putrefied/internal/storage"
 )
 
 const (
-	sessionCookieName = "putrified_session"
+	sessionCookieName = "putrefied_session"
 	maxBodyBytes      = 2 << 20 // 2 MiB
 	touchInterval     = 5 * time.Minute
 )
@@ -161,7 +161,7 @@ func (s *Server) accessLogMiddleware(next http.Handler) http.Handler {
 }
 
 func (s *Server) setSessionCookie(w http.ResponseWriter, rawToken string, expiresAt time.Time) {
-	http.SetCookie(w, &http.Cookie{ //nolint:gosec // Secure flag is enabled by default and configurable via PUTRIFIED_COOKIE_SECURE.
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // Secure flag is enabled by default and configurable via PUTREFIED_COOKIE_SECURE.
 		Name:     sessionCookieName,
 		Value:    rawToken,
 		Path:     "/",
@@ -173,7 +173,7 @@ func (s *Server) setSessionCookie(w http.ResponseWriter, rawToken string, expire
 }
 
 func (s *Server) clearSessionCookie(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{ //nolint:gosec // Secure flag is enabled by default and configurable via PUTRIFIED_COOKIE_SECURE.
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // Secure flag is enabled by default and configurable via PUTREFIED_COOKIE_SECURE.
 		Name:     sessionCookieName,
 		Value:    "",
 		Path:     "/",

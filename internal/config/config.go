@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"putrified/internal/crypto"
+	"putrefied/internal/crypto"
 )
 
 const (
@@ -49,17 +49,17 @@ func Load() (Config, error) {
 
 // LoadFromLookup parses and validates configuration using a custom env lookup function.
 func LoadFromLookup(getenv func(string) string) (Config, error) {
-	mode := strings.ToLower(strings.TrimSpace(getenv("PUTRIFIED_MODE")))
+	mode := strings.ToLower(strings.TrimSpace(getenv("PUTREFIED_MODE")))
 	if mode == "" {
 		mode = ModeAll
 	}
 	switch mode {
 	case ModeAll, ModeAPI, ModeWorker:
 	default:
-		return Config{}, fmt.Errorf("invalid PUTRIFIED_MODE %q: must be all, api, or worker", mode)
+		return Config{}, fmt.Errorf("invalid PUTREFIED_MODE %q: must be all, api, or worker", mode)
 	}
 
-	httpAddr := strings.TrimSpace(getenv("PUTRIFIED_HTTP_ADDR"))
+	httpAddr := strings.TrimSpace(getenv("PUTREFIED_HTTP_ADDR"))
 	if httpAddr == "" {
 		httpAddr = ":8080"
 	}
@@ -69,42 +69,42 @@ func LoadFromLookup(getenv func(string) string) (Config, error) {
 		return Config{}, errors.New("DATABASE_URL is required")
 	}
 
-	kek, err := crypto.LoadKEK(getenv("PUTRIFIED_KEK"), getenv("PUTRIFIED_KEK_FILE"))
+	kek, err := crypto.LoadKEK(getenv("PUTREFIED_KEK"), getenv("PUTREFIED_KEK_FILE"))
 	if err != nil {
 		return Config{}, fmt.Errorf("load KEK: %w", err)
 	}
 
-	workers := parseIntDefault(getenv("PUTRIFIED_WORKERS"), 10)
+	workers := parseIntDefault(getenv("PUTREFIED_WORKERS"), 10)
 	if workers < 1 || workers > 200 {
-		return Config{}, fmt.Errorf("PUTRIFIED_WORKERS must be between 1 and 200 (got %d)", workers)
+		return Config{}, fmt.Errorf("PUTREFIED_WORKERS must be between 1 and 200 (got %d)", workers)
 	}
 
-	sshTimeout := parseDurationDefault(getenv("PUTRIFIED_SSH_TIMEOUT"), 45*time.Second)
+	sshTimeout := parseDurationDefault(getenv("PUTREFIED_SSH_TIMEOUT"), 45*time.Second)
 	if sshTimeout < 2*time.Second || sshTimeout > 5*time.Minute {
-		return Config{}, fmt.Errorf("PUTRIFIED_SSH_TIMEOUT must be between 2s and 5m (got %s)", sshTimeout)
+		return Config{}, fmt.Errorf("PUTREFIED_SSH_TIMEOUT must be between 2s and 5m (got %s)", sshTimeout)
 	}
 
-	leaseDuration := parseDurationDefault(getenv("PUTRIFIED_LEASE_DURATION"), 90*time.Second)
+	leaseDuration := parseDurationDefault(getenv("PUTREFIED_LEASE_DURATION"), 90*time.Second)
 	if leaseDuration <= sshTimeout {
 		leaseDuration = sshTimeout + 30*time.Second
 	}
 
-	schedInterval := parseDurationDefault(getenv("PUTRIFIED_SCHEDULER_INTERVAL"), 15*time.Second)
+	schedInterval := parseDurationDefault(getenv("PUTREFIED_SCHEDULER_INTERVAL"), 15*time.Second)
 	if schedInterval < 1*time.Second {
-		return Config{}, fmt.Errorf("PUTRIFIED_SCHEDULER_INTERVAL must be >= 1s (got %s)", schedInterval)
+		return Config{}, fmt.Errorf("PUTREFIED_SCHEDULER_INTERVAL must be >= 1s (got %s)", schedInterval)
 	}
 
-	jitter := parseIntDefault(getenv("PUTRIFIED_JITTER_SECONDS"), 30)
+	jitter := parseIntDefault(getenv("PUTREFIED_JITTER_SECONDS"), 30)
 	if jitter < 0 || jitter > 300 {
-		return Config{}, fmt.Errorf("PUTRIFIED_JITTER_SECONDS must be between 0 and 300 (got %d)", jitter)
+		return Config{}, fmt.Errorf("PUTREFIED_JITTER_SECONDS must be between 0 and 300 (got %d)", jitter)
 	}
 
-	sessionTTL := parseDurationDefault(getenv("PUTRIFIED_SESSION_TTL"), 24*time.Hour)
+	sessionTTL := parseDurationDefault(getenv("PUTREFIED_SESSION_TTL"), 24*time.Hour)
 	if sessionTTL < 5*time.Minute {
-		return Config{}, fmt.Errorf("PUTRIFIED_SESSION_TTL must be >= 5m (got %s)", sessionTTL)
+		return Config{}, fmt.Errorf("PUTREFIED_SESSION_TTL must be >= 5m (got %s)", sessionTTL)
 	}
 
-	cookieSecure := parseBoolDefault(getenv("PUTRIFIED_COOKIE_SECURE"), true)
+	cookieSecure := parseBoolDefault(getenv("PUTREFIED_COOKIE_SECURE"), true)
 
 	return Config{
 		Mode:              mode,

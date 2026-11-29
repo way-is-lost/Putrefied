@@ -8,8 +8,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"putrified/internal/collector"
-	"putrified/internal/crypto"
+	"putrefied/internal/collector"
+	"putrefied/internal/crypto"
 )
 
 // ServerConfig configures the HTTP API server dependencies and security flags.

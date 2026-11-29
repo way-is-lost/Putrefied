@@ -16,14 +16,14 @@ import (
 
 	"github.com/google/uuid"
 
-	"putrified/internal/api"
-	"putrified/internal/branding"
-	"putrified/internal/collector/scrapli"
-	"putrified/internal/compliance"
-	"putrified/internal/config"
-	"putrified/internal/crypto"
-	"putrified/internal/storage"
-	"putrified/internal/worker"
+	"putrefied/internal/api"
+	"putrefied/internal/branding"
+	"putrefied/internal/collector/scrapli"
+	"putrefied/internal/compliance"
+	"putrefied/internal/config"
+	"putrefied/internal/crypto"
+	"putrefied/internal/storage"
+	"putrefied/internal/worker"
 )
 
 func main() {
@@ -38,7 +38,7 @@ func main() {
 		return
 	}
 
-	modeFlag := flag.String("mode", "", "execution mode: all, api, or worker (overrides PUTRIFIED_MODE)")
+	modeFlag := flag.String("mode", "", "execution mode: all, api, or worker (overrides PUTREFIED_MODE)")
 	flag.Parse()
 
 	cfg, err := config.Load()

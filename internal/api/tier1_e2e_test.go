@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"putrified/internal/api"
-	"putrified/internal/storage"
+	"putrefied/internal/api"
+	"putrefied/internal/storage"
 )
 
 type e2eClient struct {
@@ -106,7 +106,7 @@ func waitForJob(t *testing.T, c *e2eClient, jobID int64, timeout time.Duration) 
 }
 
 func TestTier1LiveStack(t *testing.T) {
-	baseURL := strings.TrimSpace(os.Getenv("PUTRIFIED_E2E_URL"))
+	baseURL := strings.TrimSpace(os.Getenv("PUTREFIED_E2E_URL"))
 	if baseURL == "" {
 		baseURL = "https://localhost"
 	}
@@ -356,7 +356,7 @@ func TestTier1LiveStack(t *testing.T) {
 	}
 
 	// 8. CLI reset-password immediately revokes active auditor session!
-	cmd := exec.Command("docker", "compose", "exec", "-T", "backend", "/usr/local/bin/putrified", "reset-password", "--user", auditorName, "--password", "NewAuditorPass999!")
+	cmd := exec.Command("docker", "compose", "exec", "-T", "backend", "/usr/local/bin/putrefied", "reset-password", "--user", auditorName, "--password", "NewAuditorPass999!")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("cli reset-password failed: %v\n%s", err, string(out))
 	}

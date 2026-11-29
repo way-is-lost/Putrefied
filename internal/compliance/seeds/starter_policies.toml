@@ -1,4 +1,4 @@
-# Starter compliance policies for Putrified.
+# Starter compliance policies for Putrefied.
 # Uses single-quoted literal TOML strings to avoid regex escaping bugs.
 
 [[rules]]

@@ -1,4 +1,4 @@
 export const BRANDING = {
-  appName: 'Putrified',
+  appName: 'Putrefied',
   tagline: 'Read-Only Network Config Vault & Compliance',
 } as const;

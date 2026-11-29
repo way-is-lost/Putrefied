@@ -6,7 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"putrified/internal/storage"
+	"putrefied/internal/storage"
 )
 
 // Store defines the persistence contract required by the HTTP API layer.

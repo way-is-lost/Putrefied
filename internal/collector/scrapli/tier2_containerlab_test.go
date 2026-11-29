@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"putrified/internal/collector"
-	"putrified/internal/collector/scrapli"
+	"putrefied/internal/collector"
+	"putrefied/internal/collector/scrapli"
 )
 
 func TestTier2ContainerlabRealNOS(t *testing.T) {

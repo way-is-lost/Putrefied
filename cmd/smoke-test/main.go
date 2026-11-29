@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"putrified/internal/collector"
-	"putrified/internal/collector/scrapli"
+	"putrefied/internal/collector"
+	"putrefied/internal/collector/scrapli"
 )
 
 type smokeConfig struct {
@@ -264,7 +264,7 @@ func loadOrGenerateSSHKey() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("generate ephemeral ed25519 key: %w", err)
 	}
-	block, err := ssh.MarshalPrivateKey(priv, "putrified-smoke")
+	block, err := ssh.MarshalPrivateKey(priv, "putrefied-smoke")
 	if err != nil {
 		return "", fmt.Errorf("marshal ephemeral ed25519 key: %w", err)
 	}

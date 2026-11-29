@@ -16,9 +16,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"putrified/internal/collector"
-	"putrified/internal/crypto"
-	"putrified/internal/storage"
+	"putrefied/internal/collector"
+	"putrefied/internal/crypto"
+	"putrefied/internal/storage"
 )
 
 const maxImportRows = 2000

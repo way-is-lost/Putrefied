@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"putrified/internal/collector"
+	"putrefied/internal/collector"
 )
 
 // Driver is a Windows build stub; scrapligo/v2 requires a Linux/Docker runtime.

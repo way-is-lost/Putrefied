@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"putrified/internal/storage"
+	"putrefied/internal/storage"
 )
 
 // Pool runs bounded concurrent workers claiming and executing backup jobs.

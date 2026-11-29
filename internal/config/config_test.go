@@ -9,7 +9,7 @@ func TestLoadValidation(t *testing.T) {
 	validHexKEK := strings.Repeat("ab", 32)
 	baseEnv := map[string]string{
 		"DATABASE_URL":  "postgres://u:p@localhost:5432/db?sslmode=disable",
-		"PUTRIFIED_KEK": validHexKEK,
+		"PUTREFIED_KEK": validHexKEK,
 	}
 	lookup := func(extra map[string]string) func(string) string {
 		return func(k string) string {
@@ -33,10 +33,10 @@ func TestLoadValidation(t *testing.T) {
 		env  map[string]string
 	}{
 		{"missing database url", map[string]string{"DATABASE_URL": ""}},
-		{"missing kek", map[string]string{"PUTRIFIED_KEK": ""}},
-		{"short kek", map[string]string{"PUTRIFIED_KEK": "abcd"}},
-		{"invalid mode", map[string]string{"PUTRIFIED_MODE": "bogus"}},
-		{"zero workers", map[string]string{"PUTRIFIED_WORKERS": "0"}},
+		{"missing kek", map[string]string{"PUTREFIED_KEK": ""}},
+		{"short kek", map[string]string{"PUTREFIED_KEK": "abcd"}},
+		{"invalid mode", map[string]string{"PUTREFIED_MODE": "bogus"}},
+		{"zero workers", map[string]string{"PUTREFIED_WORKERS": "0"}},
 	}
 
 	for _, tc := range cases {

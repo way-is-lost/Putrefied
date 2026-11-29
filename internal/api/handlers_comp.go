@@ -9,10 +9,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"putrified/internal/collector"
-	"putrified/internal/compliance"
-	"putrified/internal/storage"
-	"putrified/internal/worker"
+	"putrefied/internal/collector"
+	"putrefied/internal/compliance"
+	"putrefied/internal/storage"
+	"putrefied/internal/worker"
 )
 
 func toComplianceRule(req ComplianceRuleRequest) compliance.Rule {
@@ -396,7 +396,7 @@ func (s *Server) handleExportRules(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/toml; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="putrified-compliance-rules.toml"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="putrefied-compliance-rules.toml"`)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(tomlBytes)
 }

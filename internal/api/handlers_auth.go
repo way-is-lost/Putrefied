@@ -7,8 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"putrified/internal/crypto"
-	"putrified/internal/storage"
+	"putrefied/internal/crypto"
+	"putrefied/internal/storage"
 )
 
 func toUserDTO(u *storage.User) UserDTO {

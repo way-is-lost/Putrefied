@@ -21,7 +21,7 @@ const (
 	gcmTagSize = 16
 )
 
-var dekWrapAAD = []byte("putrified:v1:dek")
+var dekWrapAAD = []byte("putrefied:v1:dek")
 
 // GenerateDEK generates a cryptographically random 32-byte data-encryption key.
 func GenerateDEK() ([]byte, error) {
@@ -189,12 +189,12 @@ func (kr *KeyRing) Decrypt(keyVersion int, aad []byte, blob []byte) ([]byte, err
 
 // CredentialAAD constructs context-bound AAD for an encrypted credential field.
 func CredentialAAD(credID uuid.UUID, field string, keyVersion int) []byte {
-	return fmt.Appendf(nil, "putrified:v1:cred:%s:%s:kv%d", credID, field, keyVersion)
+	return fmt.Appendf(nil, "putrefied:v1:cred:%s:%s:kv%d", credID, field, keyVersion)
 }
 
 // SnapshotAAD constructs context-bound AAD for an encrypted config snapshot payload.
 func SnapshotAAD(deviceID, snapID uuid.UUID, codec string, keyVersion int) []byte {
-	return fmt.Appendf(nil, "putrified:v1:snap:%s:%s:%s:kv%d", deviceID, snapID, codec, keyVersion)
+	return fmt.Appendf(nil, "putrefied:v1:snap:%s:%s:%s:kv%d", deviceID, snapID, codec, keyVersion)
 }
 
 func newAESGCM(key []byte) (cipher.AEAD, error) {

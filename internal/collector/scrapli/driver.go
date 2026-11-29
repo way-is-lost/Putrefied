@@ -14,7 +14,7 @@ import (
 	scrapligoerrors "github.com/scrapli/scrapligo/v2/errors"
 	scrapligooptions "github.com/scrapli/scrapligo/v2/options"
 
-	"putrified/internal/collector"
+	"putrefied/internal/collector"
 )
 
 const (
@@ -273,7 +273,7 @@ func writeEphemeralKey(secret string) (string, func(), error) {
 		dir = "/dev/shm"
 	}
 
-	f, err := os.CreateTemp(dir, "putrified-key-*")
+	f, err := os.CreateTemp(dir, "putrefied-key-*")
 	if err != nil {
 		return "", nil, fmt.Errorf("create ephemeral key file: %w", err)
 	}

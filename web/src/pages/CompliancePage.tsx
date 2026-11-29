@@ -186,7 +186,7 @@ export function CompliancePage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'putrified-compliance-rules.toml';
+      a.download = 'putrefied-compliance-rules.toml';
       document.body.appendChild(a);
       a.click();
       a.remove();

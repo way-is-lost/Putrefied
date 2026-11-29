@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"putrified/internal/storage"
+	"putrefied/internal/storage"
 )
 
 // APIError represents a structured JSON error payload.

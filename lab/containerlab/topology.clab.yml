@@ -1,4 +1,4 @@
-name: putrified-tier2
+name: putrefied-tier2
 
 topology:
   nodes:
@@ -7,10 +7,10 @@ topology:
       kind: nokia_srlinux
       image: ghcr.io/nokia/srlinux:latest
 
-    # FRRouting with OpenSSH server (build locally via: docker build -t putrified-frr-ssh:latest .)
+    # FRRouting with OpenSSH server (build locally via: docker build -t putrefied-frr-ssh:latest .)
     frr1:
       kind: linux
-      image: putrified-frr-ssh:latest
+      image: putrefied-frr-ssh:latest
 
     # Optional: Arista cEOS (requires locally imported ceos:latest image)
     # ceos1:

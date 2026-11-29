@@ -1,15 +1,17 @@
+name: putrefied
+
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-putrified}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-putrified_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-putrified}
+      POSTGRES_USER: ${POSTGRES_USER:-putrefied}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-putrefied_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-putrefied}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-putrified} -d ${POSTGRES_DB:-putrified}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-putrefied} -d ${POSTGRES_DB:-putrefied}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -25,13 +27,13 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      PUTRIFIED_MODE: ${PUTRIFIED_MODE:-all}
-      PUTRIFIED_HTTP_ADDR: ${PUTRIFIED_HTTP_ADDR:-:8080}
-      PUTRIFIED_WORKERS: ${PUTRIFIED_WORKERS:-10}
-      PUTRIFIED_SSH_TIMEOUT: ${PUTRIFIED_SSH_TIMEOUT:-45s}
-      PUTRIFIED_COOKIE_SECURE: ${PUTRIFIED_COOKIE_SECURE:-true}
-      PUTRIFIED_KEK: ${PUTRIFIED_KEK:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
-      DATABASE_URL: ${DATABASE_URL:-postgres://putrified:putrified_dev_password@postgres:5432/putrified?sslmode=disable}
+      PUTREFIED_MODE: ${PUTREFIED_MODE:-all}
+      PUTREFIED_HTTP_ADDR: ${PUTREFIED_HTTP_ADDR:-:8080}
+      PUTREFIED_WORKERS: ${PUTREFIED_WORKERS:-10}
+      PUTREFIED_SSH_TIMEOUT: ${PUTREFIED_SSH_TIMEOUT:-45s}
+      PUTREFIED_COOKIE_SECURE: ${PUTREFIED_COOKIE_SECURE:-true}
+      PUTREFIED_KEK: ${PUTREFIED_KEK:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      DATABASE_URL: ${DATABASE_URL:-postgres://putrefied:putrefied_dev_password@postgres:5432/putrefied?sslmode=disable}
       INITIAL_ADMIN_USER: ${INITIAL_ADMIN_USER:-admin}
       INITIAL_ADMIN_PASS: ${INITIAL_ADMIN_PASS:-ChangeMeNow123!}
     networks:

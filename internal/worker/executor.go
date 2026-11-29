@@ -10,11 +10,11 @@ import (
 
 	"github.com/google/uuid"
 
-	"putrified/internal/collector"
-	"putrified/internal/compliance"
-	"putrified/internal/crypto"
-	"putrified/internal/diff"
-	"putrified/internal/storage"
+	"putrefied/internal/collector"
+	"putrefied/internal/compliance"
+	"putrefied/internal/crypto"
+	"putrefied/internal/diff"
+	"putrefied/internal/storage"
 )
 
 // JobStore abstracts the persistence operations required by the backup worker and scheduler.

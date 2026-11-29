@@ -1,4 +1,4 @@
-module putrified
+module putrefied
 
 go 1.26.0
 

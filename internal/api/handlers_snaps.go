@@ -9,10 +9,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"putrified/internal/collector"
-	"putrified/internal/crypto"
-	"putrified/internal/diff"
-	"putrified/internal/storage"
+	"putrefied/internal/collector"
+	"putrefied/internal/crypto"
+	"putrefied/internal/diff"
+	"putrefied/internal/storage"
 )
 
 func toSnapshotMetaDTO(s storage.Snapshot) SnapshotMetaDTO {

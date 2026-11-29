@@ -10,9 +10,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"putrified/internal/branding"
-	"putrified/internal/crypto"
-	"putrified/internal/storage"
+	"putrefied/internal/branding"
+	"putrefied/internal/crypto"
+	"putrefied/internal/storage"
 )
 
 func (s *Server) handleHealthz(w http.ResponseWriter, _ *http.Request) {
