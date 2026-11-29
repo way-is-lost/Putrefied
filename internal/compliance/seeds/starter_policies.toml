@@ -1,0 +1,106 @@
+# Starter compliance policies for Putrified.
+# Uses single-quoted literal TOML strings to avoid regex escaping bugs.
+
+[[rules]]
+rule_key = 'ios-no-telnet-vty'
+name = 'Disallow Telnet on VTY lines'
+description = 'Ensure VTY lines do not permit insecure Telnet transport.'
+severity = 'critical'
+vendors = ['cisco_ios', 'arista_eos']
+section_regex = '^line vty'
+require_section_match = false
+match_type = 'must_not_contain'
+pattern = 'transport input.*telnet'
+enabled = true
+
+[[rules]]
+rule_key = 'ios-ssh-only-vty'
+name = 'Require SSH transport on VTY lines'
+description = 'Ensure every VTY block explicitly configures SSH transport.'
+severity = 'high'
+vendors = ['cisco_ios']
+section_regex = '^line vty'
+require_section_match = true
+match_type = 'must_contain'
+pattern = 'transport input ssh'
+enabled = true
+
+[[rules]]
+rule_key = 'ios-ssh-v2'
+name = 'Require SSH version 2'
+description = 'Ensure SSH protocol version 2 is explicitly enabled.'
+severity = 'high'
+vendors = ['cisco_ios']
+match_type = 'must_contain'
+pattern = '(?m)^ip ssh version 2\b'
+enabled = true
+
+[[rules]]
+rule_key = 'ios-password-encryption'
+name = 'Enable service password-encryption'
+description = 'Ensure type-7 password obfuscation service is enabled.'
+severity = 'medium'
+vendors = ['cisco_ios']
+match_type = 'must_contain'
+pattern = '(?m)^service password-encryption\b'
+enabled = true
+
+[[rules]]
+rule_key = 'ios-no-cleartext-enable'
+name = 'Disallow legacy enable password'
+description = 'Ensure legacy enable password is not configured instead of enable secret.'
+severity = 'critical'
+vendors = ['cisco_ios']
+match_type = 'must_not_contain'
+pattern = '(?m)^enable password\b'
+enabled = true
+
+[[rules]]
+rule_key = 'ios-no-default-snmp'
+name = 'Disallow default SNMP communities'
+description = 'Ensure default public and private SNMP community strings are not configured.'
+severity = 'critical'
+vendors = ['cisco_ios', 'arista_eos']
+match_type = 'must_not_contain'
+pattern = '(?m)^snmp-server community (public|private)\b'
+enabled = true
+
+[[rules]]
+rule_key = 'ios-ntp-configured'
+name = 'Require NTP server configuration'
+description = 'Ensure at least one NTP server is configured for accurate log timestamps.'
+severity = 'low'
+vendors = ['cisco_ios', 'arista_eos']
+match_type = 'must_contain'
+pattern = '(?m)^ntp server\b'
+enabled = true
+
+[[rules]]
+rule_key = 'ios-syslog-configured'
+name = 'Require remote syslog host'
+description = 'Ensure a remote syslog host is configured.'
+severity = 'low'
+vendors = ['cisco_ios', 'arista_eos']
+match_type = 'must_contain'
+pattern = '(?m)^logging (host )?\S+'
+enabled = true
+
+[[rules]]
+rule_key = 'junos-ssh-enabled'
+name = 'Require Junos SSH service'
+description = 'Ensure SSH management service is enabled on Junos devices.'
+severity = 'high'
+vendors = ['juniper_junos']
+match_type = 'must_contain'
+pattern = '(?m)^set system services ssh\b'
+enabled = true
+
+[[rules]]
+rule_key = 'junos-no-telnet'
+name = 'Disallow Junos Telnet service'
+description = 'Ensure insecure Telnet management service is not configured on Junos devices.'
+severity = 'critical'
+vendors = ['juniper_junos']
+match_type = 'must_not_contain'
+pattern = '(?m)^set system services telnet\b'
+enabled = true

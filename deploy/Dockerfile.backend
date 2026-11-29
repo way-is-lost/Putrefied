@@ -35,4 +35,4 @@ ENV XDG_CACHE_HOME=/app/cache \
 WORKDIR /app
 USER 10001:10001
 
-CMD ["/usr/local/bin/smoke-test"]
+CMD ["/usr/local/bin/putrified"]
