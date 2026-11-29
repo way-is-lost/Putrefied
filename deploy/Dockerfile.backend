@@ -1,0 +1,38 @@
+FROM golang:1.26-bookworm AS builder
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+RUN mkdir -p /app/cache && \
+    LIBSCRAPLI_CACHE_PATH=/app/cache go run github.com/scrapli/scrapligo/v2/build/write_libscrapli_to_cache
+
+COPY . .
+
+RUN mkdir -p /out && \
+    go build -trimpath -ldflags="-s -w" -o /out/smoke-test ./cmd/smoke-test && \
+    if [ -d ./cmd/putrified ]; then \
+      go build -trimpath -ldflags="-s -w" -o /out/putrified ./cmd/putrified; \
+    fi
+
+FROM debian:bookworm-slim
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates openssh-client && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --gid 10001 --system putrified && \
+    useradd --uid 10001 --gid 10001 --system --home-dir /app --shell /usr/sbin/nologin putrified && \
+    mkdir -p /app/cache && \
+    chown -R 10001:10001 /app
+
+COPY --from=builder --chown=10001:10001 /app/cache /app/cache
+COPY --from=builder /out/ /usr/local/bin/
+
+ENV XDG_CACHE_HOME=/app/cache \
+    LIBSCRAPLI_CACHE_PATH=/app/cache
+
+WORKDIR /app
+USER 10001:10001
+
+CMD ["/usr/local/bin/smoke-test"]

@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-putrified}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-putrified_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-putrified}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-putrified} -d ${POSTGRES_DB:-putrified}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - net-internal
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PUTRIFIED_MODE: ${PUTRIFIED_MODE:-all}
+      PUTRIFIED_HTTP_ADDR: ${PUTRIFIED_HTTP_ADDR:-:8080}
+      PUTRIFIED_WORKERS: ${PUTRIFIED_WORKERS:-10}
+      PUTRIFIED_SSH_TIMEOUT: ${PUTRIFIED_SSH_TIMEOUT:-45s}
+      PUTRIFIED_COOKIE_SECURE: ${PUTRIFIED_COOKIE_SECURE:-true}
+      PUTRIFIED_KEK: ${PUTRIFIED_KEK:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      DATABASE_URL: ${DATABASE_URL:-postgres://putrified:putrified_dev_password@postgres:5432/putrified?sslmode=disable}
+      INITIAL_ADMIN_USER: ${INITIAL_ADMIN_USER:-admin}
+      INITIAL_ADMIN_PASS: ${INITIAL_ADMIN_PASS:-ChangeMeNow123!}
+    networks:
+      - net-internal
+
+  mock-routers:
+    profiles: ["lab"]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.mock-router
+    restart: unless-stopped
+    environment:
+      MOCK_USER: ${MOCK_USER:-admin}
+      MOCK_PASS: ${MOCK_PASS:-admin123}
+      MOCK_ENABLE_PASS: ${MOCK_ENABLE_PASS:-enable123}
+      MOCK_CONFIG_DIR: /configs
+      MOCK_AUTHORIZED_KEY: ${MOCK_AUTHORIZED_KEY:-}
+    volumes:
+      - ./testdata/configs:/configs:ro
+    networks:
+      - net-internal
+
+volumes:
+  pgdata:
+
+networks:
+  net-internal:
+    driver: bridge
