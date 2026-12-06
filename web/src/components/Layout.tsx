@@ -7,6 +7,8 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Server,
   Settings,
   ShieldCheck,
@@ -44,6 +46,14 @@ export function Layout() {
   const { user, logout, hasRole } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('rail-collapsed') === '1');
+
+  function toggleCollapsed() {
+    setCollapsed((v) => {
+      localStorage.setItem('rail-collapsed', v ? '0' : '1');
+      return !v;
+    });
+  }
 
   const navItems = [
     { to: '/', label: 'Overview', icon: LayoutGrid, show: true },
@@ -60,17 +70,30 @@ export function Layout() {
     navigate('/login');
   }
 
-  const railContent = (
+  const renderRail = (compact: boolean) => (
     <div className="flex h-full flex-col">
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[var(--border)] px-3.5">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[var(--border)] pl-[18px] pr-3.5">
         <NavLink
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.01em] text-[var(--fg)]"
+          className={`items-center gap-2 text-[14px] font-semibold tracking-[-0.01em] text-[var(--fg)] ${compact ? 'hidden' : 'flex'}`}
         >
           <BrandMark />
           <span>{APP_NAME}</span>
         </NavLink>
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          title={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+          className={`hidden rounded p-1 text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] md:block ${compact ? '-ml-1' : ''}`}
+        >
+          {compact ? (
+            <PanelLeftOpen size={15} strokeWidth={1.6} />
+          ) : (
+            <PanelLeftClose size={15} strokeWidth={1.6} />
+          )}
+        </button>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
@@ -89,19 +112,21 @@ export function Layout() {
             return (
               <NavLink
                 key={item.to}
+                title={compact ? item.label : undefined}
+                aria-label={item.label}
                 to={item.to}
                 end={item.to === '/'}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `flex h-8 items-center gap-2.5 rounded px-2.5 text-[13px] transition-colors ${
                     isActive
-                      ? 'bg-[var(--accent-tint)] font-medium text-[var(--fg)]'
+                      ? 'bg-[color-mix(in_srgb,var(--fg)_14%,transparent)] font-medium text-[var(--fg)] brightness-125'
                       : 'text-[var(--fg-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'
                   }`
                 }
               >
-                <Icon size={15} strokeWidth={1.6} className="shrink-0 opacity-80" />
-                <span className="truncate">{item.label}</span>
+                <Icon size={15} strokeWidth={1.6} className="shrink-0" />
+                {!compact && <span className="truncate">{item.label}</span>}
               </NavLink>
             );
           })}
@@ -110,31 +135,35 @@ export function Layout() {
       <div className="border-t border-[var(--border)] p-2 space-y-1">
         <NavLink
           to="/settings"
+          title={compact ? 'Settings' : undefined}
+          aria-label="Settings"
           onClick={() => setMobileOpen(false)}
           className={({ isActive }) =>
             `flex h-8 items-center gap-2.5 rounded px-2.5 text-[13px] transition-colors ${
               isActive
-                ? 'bg-[var(--accent-tint)] font-medium text-[var(--fg)]'
+                ? 'bg-[color-mix(in_srgb,var(--fg)_14%,transparent)] font-medium text-[var(--fg)] brightness-125'
                 : 'text-[var(--fg-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'
             }`
           }
         >
-          <Settings size={15} strokeWidth={1.6} className="shrink-0 opacity-80" />
-          <span>Settings</span>
+          <Settings size={15} strokeWidth={1.6} className="shrink-0" />
+          {!compact && <span>Settings</span>}
         </NavLink>
 
         {user && (
           <div className="flex items-center justify-between gap-2 rounded px-2.5 py-1.5 text-[12px]">
-            <div className="min-w-0">
-              <div className="truncate font-medium text-[var(--fg)]">{user.username}</div>
-              <div className="text-[11px] capitalize text-[var(--fg-muted)]">{user.role}</div>
-            </div>
+            {!compact && (
+              <div className="min-w-0">
+                <div className="truncate font-medium text-[var(--fg)]">{user.username}</div>
+                <div className="text-[11px] capitalize text-[var(--fg-muted)]">{user.role}</div>
+              </div>
+            )}
             <button
               type="button"
               onClick={handleLogout}
               title="Sign out"
               aria-label="Sign out"
-              className="rounded p-1.5 text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--err)]"
+              className="rounded p-1.5 text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--err)] max-md:-ml-1.5"
             >
               <LogOut size={14} strokeWidth={1.6} />
             </button>
@@ -147,8 +176,8 @@ export function Layout() {
   return (
     <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--fg)]">
       {/* Desktop Left Rail */}
-      <aside className="hidden w-[212px] shrink-0 border-r border-[var(--border)] bg-[var(--bg-rail)] md:block">
-        <div className="sticky top-0 h-screen">{railContent}</div>
+      <aside className={`hidden shrink-0 overflow-hidden border-r border-[var(--border)] bg-[var(--bg-rail)] transition-[width] duration-150 md:block ${collapsed ? 'w-[52px]' : 'w-[212px]'}`}>
+        <div className="sticky top-0 h-screen">{renderRail(collapsed)}</div>
       </aside>
 
       {/* Mobile Drawer */}
@@ -160,7 +189,7 @@ export function Layout() {
           }}
         >
           <aside className="h-full w-[228px] border-r border-[var(--border)] bg-[var(--bg-rail)]">
-            {railContent}
+            {renderRail(false)}
           </aside>
         </div>
       )}
