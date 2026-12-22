@@ -36,6 +36,9 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Local scratch & temporary notes
+temp/
+
 # Containerlab runtime artifacts
 lab/containerlab/clab-*/
 lab/containerlab/.*.bak

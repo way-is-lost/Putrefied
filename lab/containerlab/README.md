@@ -18,11 +18,11 @@ This topology verifies Putrefied's `scrapligo/v2` SSH/PTY driver against real pu
 
 ## Deploy & Verify
 
-From WSL2 `Ubuntu` directly inside the mounted workspace (no manual copying needed):
+From Linux or WSL2 `Ubuntu` at the repository root:
 
 1. Build the FRR-with-SSH and Putrefied backend images, and deploy the topology:
    ```bash
-   cd /mnt/c/Users/N/Projects/AdvancedTrys/ProjectPutrified/lab/containerlab
+   cd lab/containerlab
    docker build -t putrefied-frr-ssh:latest -f Dockerfile.frr-ssh .
    docker build -t putrefied-backend:latest -f ../../deploy/Dockerfile.backend ../..
    sudo containerlab deploy -t topology.clab.yml
@@ -36,10 +36,10 @@ From WSL2 `Ubuntu` directly inside the mounted workspace (no manual copying need
    sudo containerlab destroy -t topology.clab.yml --cleanup
    ```
 
-Or run `./verify.sh` directly from Windows PowerShell against an already-deployed lab:
+Or run `./verify.sh` directly from Windows PowerShell against an already-deployed lab (from the repository root):
 
 ```powershell
-wsl -d Ubuntu -- bash -lc "cd /mnt/c/Users/N/Projects/AdvancedTrys/ProjectPutrified/lab/containerlab && ./verify.sh"
+wsl -d Ubuntu -- bash -lc "cd lab/containerlab && ./verify.sh"
 ```
 
 ## Optional: Arista cEOS Hook
