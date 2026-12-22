@@ -4,6 +4,12 @@ Putrefied is a self-hosted **network device configuration backup, versioning, di
 
 It connects to routers and switches over SSH in **strictly read-only mode**, pulls their running configuration, detects whether anything actually changed, stores compressed and encrypted snapshots in PostgreSQL, checks configs against security rules, and provides a web interface for browsing history, comparing versions, and investigating compliance violations.
 
+## Video demo
+
+[Watch the captioned compliance walkthrough (MP4)](docs/demo/putrefied-compliance.mp4?raw=true)
+
+See how Putrefied flags Telnet in the second VTY block of a Cisco IOS sample, points to the offending line, and confirms that the sample passes after switching to SSH. The demo runs entirely in the live rule tester without connecting to a router.
+
 ## Key Capabilities
 
 - **Strictly Read-Only SSH Collection**: Never pushes, modifies, or commits device configurations. Built on `scrapligo/v2` over OpenSSH with support for Cisco IOS (`cisco_ios`), Arista EOS (`arista_eos`), Juniper Junos (`juniper_junos`), Nokia SR Linux (`nokia_srlinux`), and FRRouting (`frr`).
