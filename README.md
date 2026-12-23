@@ -14,6 +14,26 @@ It connects to routers and switches over SSH in **strictly read-only mode**, pul
 - **Role-Based Access Control & Audit Trail**: Local users (Argon2id password hashes + server-side HTTP-only sessions) with `admin`, `operator`, and `auditor` roles. Auditors see line-preserving `[REDACTED]` secret scrubbing on configs and diffs and receive `403 Forbidden` on `.cfg` downloads. Sensitive operations are logged to an append-only audit table.
 - **Web Interface**: React + TypeScript SPA featuring a health dashboard, device inventory with CSV/JSON bulk import, snapshot viewer, split/unified diff viewer, compliance center, job history, user/audit administration, and multiple UI themes.
 
+## Screenshots
+
+### Test a compliance rule
+
+Open **Compliance > Rules** and select the pencil beside **Disallow Telnet on VTY lines**. This example uses the live tester with a Cisco IOS sample. It requires no device connection or changes to the saved rule.
+
+![The ten starter rules with severity, vendor and scope](docs/screenshots/rules.png)
+
+### Find the violation
+
+The first VTY block allows SSH. The second allows Telnet, so the test fails and identifies line 6 in the second block.
+
+![Failed rule test highlighting line 6 under line vty 5 15](docs/screenshots/rule-test.png)
+
+### Verify the correction
+
+Replace `transport input telnet` with `transport input ssh` in the sample and select **Test Rule** again. Both blocks now pass this rule.
+
+![Passing test after both VTY blocks use SSH](docs/screenshots/rule-pass.png)
+
 ## Architecture
 
 ```text
