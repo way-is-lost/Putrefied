@@ -136,6 +136,10 @@ docker compose exec backend /usr/local/bin/putrefied reset-password --user admin
 
 ## Development & Testing
 
+The [local API performance test](docs/performance/README.md) measures health and database readiness response times. It includes a repeatable test plan, a Python script and 100 recorded samples.
+
+The [virtual router lab](lab/backup/README.md) checks SSH connectivity to three simulated routers and verifies backup history, configuration changes and compliance recovery on Cisco IOS.
+
 ### Host Unit Tests & Frontend Checks
 
 Go unit tests run natively on Linux, macOS, and Windows (Windows builds compile against a stub SSH driver because `scrapligo/v2` requires Linux):
