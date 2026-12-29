@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -34,8 +35,16 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	limitKey, ip := strings.ToLower(username), clientIP(r)
+	if wait := s.logins.retryAfter(limitKey, ip); wait > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+		writeError(w, http.StatusTooManyRequests, "TOO_MANY_ATTEMPTS", "too many failed logins; try again in a few minutes", nil)
+		return
+	}
+
 	user, err := s.store.GetUserByUsername(r.Context(), username)
 	if err != nil || !user.IsActive {
+		s.logins.fail(limitKey, ip)
 		_ = s.store.InsertAuditLog(r.Context(), storage.AuditLog{
 			ActorUsername: username,
 			Action:        "auth.login_failed",
@@ -49,6 +58,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	ok, err := crypto.VerifyPassword(req.Password, user.PasswordHash)
 	if err != nil || !ok {
+		s.logins.fail(limitKey, ip)
 		uid := user.ID
 		_ = s.store.InsertAuditLog(r.Context(), storage.AuditLog{
 			ActorUserID:   &uid,
@@ -61,6 +71,8 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "INVALID_CREDENTIALS", "invalid username or password", nil)
 		return
 	}
+
+	s.logins.succeed(limitKey, ip)
 
 	rawToken, tokenHash, err := crypto.GenerateSessionToken()
 	if err != nil {

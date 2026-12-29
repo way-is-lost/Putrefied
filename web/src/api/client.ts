@@ -16,6 +16,8 @@ import type {
   ErrorEnvelope,
   ListEnvelope,
   LoginRequest,
+  NetworkMapDTO,
+  ReachabilityResponse,
   ReevaluateResponse,
   ResetPasswordRequest,
   RuleTestRequest,
@@ -121,6 +123,13 @@ export const api = {
     }),
   testSSH: (id: string) =>
     request<TestSSHResponse>(`/devices/${id}/test-ssh`, { method: 'POST' }),
+  reachability: (id: string) =>
+    request<ReachabilityResponse>(`/devices/${id}/reachability`, { method: 'POST' }),
+  networkTopology: () => request<NetworkMapDTO>('/network/topology'),
+  labStatus: () => request<{ enabled: boolean }>('/lab/status'),
+  labScenario: (scenario: 'telnet' | 'restore') =>
+    request<{ status: string }>('/lab/scenario', { method: 'POST', body: JSON.stringify({ scenario }) }),
+  getJob: (id: number) => request<BackupJobDTO>(`/jobs/${id}`),
   triggerBackup: (id: string) =>
     request<BackupJobDTO>(`/devices/${id}/backup`, { method: 'POST' }),
   backupAll: () =>

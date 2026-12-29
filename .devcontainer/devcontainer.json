@@ -1,0 +1,13 @@
+{
+  "name": "Putrefied demo",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Putrefied", "onAutoForward": "notify" }
+  },
+  "postStartCommand": "bash deploy/codespace-start.sh",
+  "postAttachCommand": "bash deploy/codespace-start.sh"
+}

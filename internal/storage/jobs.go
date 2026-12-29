@@ -146,6 +146,26 @@ func enqueueManualForDeviceTx(ctx context.Context, tx pgx.Tx, deviceID uuid.UUID
 		return job, true, nil
 	}
 
+	// Reuse a waiting job instead of stacking duplicates; this also skips any remaining retry delay.
+	reuseQ := `
+		UPDATE backup_jobs
+		SET run_after = LEAST(run_after, now())
+		WHERE id = (
+			SELECT id FROM backup_jobs
+			WHERE device_id = $1 AND trigger_type = 'manual' AND status = 'queued'
+			ORDER BY id ASC
+			LIMIT 1
+			FOR UPDATE SKIP LOCKED
+		)
+		RETURNING ` + jobColumns
+	existing, err := scanBackupJob(tx.QueryRow(ctx, reuseQ, deviceID), false)
+	if err == nil {
+		return existing, false, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, false, fmt.Errorf("reuse queued job for device %s: %w", deviceID, err)
+	}
+
 	q := `
 		INSERT INTO backup_jobs (device_id, trigger_type, triggered_by, status, run_after)
 		VALUES ($1, 'manual', $2, 'queued', now())

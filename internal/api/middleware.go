@@ -119,6 +119,13 @@ func csrfMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
+		// Browsers set Sec-Fetch-Site themselves and scripts cannot forge it. Trusting it keeps
+		// logins working behind proxies that rewrite the Host header, such as GitHub Codespaces.
+		if secFetchSite == "same-origin" {
+			next.ServeHTTP(w, r)
+			return
+		}
+
 		origin := strings.TrimSpace(r.Header.Get("Origin"))
 		if origin != "" {
 			u, err := url.Parse(origin)

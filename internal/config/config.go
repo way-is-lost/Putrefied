@@ -32,6 +32,9 @@ type Config struct {
 	CookieSecure      bool
 	InitialAdminUser  string
 	InitialAdminPass  string
+	WebDir            string
+	DemoMode          bool
+	LabConfigDir      string
 }
 
 // String redacts sensitive configuration fields if logged.
@@ -106,6 +109,12 @@ func LoadFromLookup(getenv func(string) string) (Config, error) {
 
 	cookieSecure := parseBoolDefault(getenv("PUTREFIED_COOKIE_SECURE"), true)
 
+	demoMode := parseBoolDefault(getenv("PUTREFIED_DEMO"), false)
+	labConfigDir := ""
+	if demoMode {
+		labConfigDir = strings.TrimSpace(getenv("MOCK_CONFIG_DIR"))
+	}
+
 	return Config{
 		Mode:              mode,
 		HTTPAddr:          httpAddr,
@@ -120,6 +129,9 @@ func LoadFromLookup(getenv func(string) string) (Config, error) {
 		CookieSecure:      cookieSecure,
 		InitialAdminUser:  strings.TrimSpace(getenv("INITIAL_ADMIN_USER")),
 		InitialAdminPass:  getenv("INITIAL_ADMIN_PASS"),
+		WebDir:            strings.TrimSpace(getenv("PUTREFIED_WEB_DIR")),
+		DemoMode:          demoMode,
+		LabConfigDir:      labConfigDir,
 	}, nil
 }
 

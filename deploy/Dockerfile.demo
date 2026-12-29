@@ -1,0 +1,33 @@
+# One-container demo: web app, API, workers, PostgreSQL and simulated routers.
+# Data is not persistent unless /data is mounted or DATABASE_URL points elsewhere.
+FROM node:24-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ .
+RUN npm run build
+
+FROM golang:1.26-bookworm AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+RUN mkdir -p /app/cache && \
+    LIBSCRAPLI_CACHE_PATH=/app/cache go run github.com/scrapli/scrapligo/v2/build/write_libscrapli_to_cache
+COPY cmd ./cmd
+COPY internal ./internal
+RUN go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/putrefied ./cmd/mock-router
+
+FROM postgres:16-bookworm
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates openssh-client openssl && \
+    rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /data /app && chown postgres:postgres /data /app
+COPY --from=build --chown=postgres:postgres /app/cache /app/cache
+COPY --from=build /out/ /usr/local/bin/
+COPY --from=web /web/dist /srv/web
+COPY deploy/demo-configs /srv/demo-configs
+COPY deploy/demo-entrypoint.sh /usr/local/bin/demo-entrypoint.sh
+ENV XDG_CACHE_HOME=/app/cache LIBSCRAPLI_CACHE_PATH=/app/cache PUTREFIED_WEB_DIR=/srv/web
+USER postgres
+EXPOSE 8080
+ENTRYPOINT ["bash", "/usr/local/bin/demo-entrypoint.sh"]

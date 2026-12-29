@@ -11,6 +11,7 @@ import { DeviceDetailPage } from './pages/DeviceDetailPage';
 import { DiffViewerPage } from './pages/DiffViewerPage';
 import { CompliancePage } from './pages/CompliancePage';
 import { CredentialsPage } from './pages/CredentialsPage';
+import { NetworkMapPage } from './pages/NetworkMapPage';
 import { JobsPage } from './pages/JobsPage';
 import { AdminPage } from './pages/AdminPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -50,6 +51,7 @@ export default function App() {
               <Route path="/" element={<DashboardPage />} />
               <Route path="/devices" element={<DevicesPage />} />
               <Route path="/devices/:id" element={<DeviceDetailPage />} />
+              <Route path="/network" element={<NetworkMapPage />} />
               <Route path="/diff" element={<DiffViewerPage />} />
               <Route path="/compliance" element={<CompliancePage />} />
               <Route path="/jobs" element={<JobsPage />} />
