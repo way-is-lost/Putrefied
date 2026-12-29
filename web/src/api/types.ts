@@ -318,3 +318,32 @@ export interface AuditLogDTO {
   source_ip: string;
   created_at: string;
 }
+
+export interface NetworkEndpointDTO {
+  device_id: string;
+  device: string;
+  interface: string;
+  address: string;
+}
+
+export interface NetworkMapDTO {
+  nodes: {
+    device_id: string;
+    name: string;
+    vendor: string;
+    interfaces: { name: string; address: string; network: string; shutdown: boolean }[];
+  }[];
+  subnets: { network: string; usable_hosts: number; endpoints: NetworkEndpointDTO[] }[];
+  conflicts: { address: string; endpoints: NetworkEndpointDTO[] }[];
+}
+
+export interface ReachabilityResponse {
+  reachable: boolean;
+  sent: number;
+  received: number;
+  loss_percent: number;
+  rtt_ms: number[];
+  avg_rtt_ms: number;
+  ssh_banner?: string;
+  error?: string;
+}

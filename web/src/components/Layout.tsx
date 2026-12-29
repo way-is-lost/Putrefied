@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  Network,
   PanelLeftClose,
   PanelLeftOpen,
   Server,
@@ -58,6 +59,7 @@ export function Layout() {
   const navItems = [
     { to: '/', label: 'Overview', icon: LayoutGrid, show: true },
     { to: '/devices', label: 'Devices', icon: Server, show: true },
+    { to: '/network', label: 'Network Map', icon: Network, show: true },
     { to: '/jobs', label: 'Jobs', icon: Activity, show: true },
     { to: '/diff', label: 'Diff Viewer', icon: GitCompareArrows, show: true },
     { to: '/compliance', label: 'Compliance', icon: ShieldCheck, show: true },

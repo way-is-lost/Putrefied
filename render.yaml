@@ -1,0 +1,14 @@
+# Render Blueprint: free single-container demo. Find the login password in the
+# service's Environment tab (INITIAL_ADMIN_PASS). Data resets when the instance restarts.
+services:
+  - type: web
+    name: putrefied-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile.demo
+    healthCheckPath: /api/v1/readyz
+    envVars:
+      - key: INITIAL_ADMIN_USER
+        value: admin
+      - key: INITIAL_ADMIN_PASS
+        generateValue: true

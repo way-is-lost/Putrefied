@@ -21,6 +21,10 @@ type ServerConfig struct {
 	SessionTTL   time.Duration
 	CookieSecure bool
 	Logger       *slog.Logger
+	// WebDir optionally serves the built web app from this process, so no separate proxy is needed.
+	WebDir string
+	// LabConfigDir enables demo scenarios against the bundled simulated routers.
+	LabConfigDir string
 }
 
 // Server serves the /api/v1 REST endpoints.
@@ -33,6 +37,8 @@ type Server struct {
 	cookieSecure bool
 	logger       *slog.Logger
 	router       chi.Router
+	labConfigDir string
+	logins       *loginLimiter
 }
 
 // NewServer constructs a configured HTTP API Server with RBAC-protected /api/v1 routes.
@@ -55,6 +61,8 @@ func NewServer(cfg ServerConfig) *Server {
 		sessionTTL:   cfg.SessionTTL,
 		cookieSecure: cfg.CookieSecure,
 		logger:       cfg.Logger,
+		labConfigDir: cfg.LabConfigDir,
+		logins:       newLoginLimiter(),
 	}
 
 	r := chi.NewRouter()
@@ -63,6 +71,7 @@ func NewServer(cfg ServerConfig) *Server {
 	r.Use(bodyLimitMiddleware(maxBodyBytes))
 	r.Use(s.accessLogMiddleware)
 	r.Use(csrfMiddleware)
+	r.Use(securityHeaders)
 
 	r.Route("/api/v1", func(r chi.Router) {
 		// Public endpoints
@@ -77,6 +86,9 @@ func NewServer(cfg ServerConfig) *Server {
 			r.Post("/auth/logout", s.handleLogout)
 			r.Get("/auth/me", s.handleMe)
 			r.Get("/dashboard/summary", s.handleDashboardSummary)
+
+			r.Get("/network/topology", s.handleTopology)
+			r.Get("/lab/status", s.handleLabStatus)
 
 			r.Get("/devices", s.handleListDevices)
 			r.Get("/devices/{id}", s.handleGetDevice)
@@ -101,6 +113,7 @@ func NewServer(cfg ServerConfig) *Server {
 				r.Delete("/devices/{id}", s.handleDeleteDevice)
 				r.Post("/devices/import", s.handleImportDevices)
 				r.Post("/devices/{id}/test-ssh", s.handleTestSSH)
+				r.Post("/devices/{id}/reachability", s.handleReachability)
 				r.Post("/devices/{id}/backup", s.handleTriggerBackup)
 				r.Post("/devices/backup-all", s.handleBackupAll)
 
@@ -132,9 +145,16 @@ func NewServer(cfg ServerConfig) *Server {
 				r.Post("/users/{id}/reset-password", s.handleResetUserPassword)
 
 				r.Get("/audit-logs", s.handleListAuditLogs)
+				r.Post("/lab/scenario", s.handleLabScenario)
 			})
 		})
 	})
+
+	if cfg.WebDir != "" {
+		web := r.With(middleware.Compress(5))
+		web.Get("/*", spaHandler(cfg.WebDir))
+		web.Head("/*", spaHandler(cfg.WebDir))
+	}
 
 	s.router = r
 	return s
