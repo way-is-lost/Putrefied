@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, Copy, Download, Play, Search, Terminal } from 'lucide-react';
+import { Activity, Check, Copy, Download, Play, Search, Terminal } from 'lucide-react';
 import { api, ApiError } from '../api/client';
 import type {
   DeviceDTO,
+  ReachabilityResponse,
   SnapshotDetailDTO,
   SnapshotMetaDTO,
   TestSSHResponse,
@@ -27,6 +28,10 @@ export function DeviceDetailPage() {
   const [copied, setCopied] = useState(false);
   const [sshRes, setSshRes] = useState<TestSSHResponse | null>(null);
   const [testingSSH, setTestingSSH] = useState(false);
+  const [reach, setReach] = useState<ReachabilityResponse | null>(null);
+  const [probing, setProbing] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+  const [labEnabled, setLabEnabled] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,6 +75,40 @@ export function DeviceDetailPage() {
       .filter((row) => !q || row.text.toLowerCase().includes(q));
   }, [snapDetail, configFilter]);
 
+  const isAdmin = hasRole('admin');
+  useEffect(() => {
+    if (!isAdmin) return;
+    api
+      .labStatus()
+      .then((res) => setLabEnabled(res.enabled))
+      .catch(() => setLabEnabled(false));
+  }, [isAdmin]);
+
+  async function handleReachability() {
+    if (!id) return;
+    setProbing(true);
+    try {
+      setReach(await api.reachability(id));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Reachability check failed');
+    } finally {
+      setProbing(false);
+    }
+  }
+
+  async function handleScenario(scenario: 'telnet' | 'restore') {
+    try {
+      await api.labScenario(scenario);
+      setNotice(
+        scenario === 'telnet'
+          ? 'Simulated router now allows Telnet. Run Backup Now to detect it.'
+          : 'Simulated router is back to SSH only. Run Backup Now to confirm.',
+      );
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Lab scenario failed');
+    }
+  }
+
   async function handleTestSSH() {
     if (!id) return;
     setTestingSSH(true);
@@ -90,12 +129,32 @@ export function DeviceDetailPage() {
   async function handleBackupNow() {
     if (!id) return;
     setNotice(null);
+    setError(null);
+    setBackingUp(true);
     try {
       const job = await api.triggerBackup(id);
-      setNotice(`Backup queued (job #${job.id})`);
-      window.setTimeout(() => void loadOverview(), 1500);
+      setNotice(`Backup running (job #${job.id})...`);
+      for (let i = 0; i < 60; i++) {
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        const current = await api.getJob(job.id);
+        if (current.status === 'succeeded') {
+          setNotice(current.changed ? 'Change detected: new snapshot saved.' : 'Backup finished: no config change.');
+          if (current.snapshot_id) setSelectedSnapId(current.snapshot_id);
+          await loadOverview();
+          return;
+        }
+        if (current.status === 'failed' || current.error_code) {
+          setNotice(null);
+          const retry = current.status === 'queued' ? ' (will retry automatically)' : '';
+          setError(`Backup failed: ${current.error_message || current.error_code}${retry}`);
+          return;
+        }
+      }
+      setNotice(`Job #${job.id} is still running. Follow it on the Jobs page.`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to queue backup');
+      setError(err instanceof ApiError ? err.message : 'Backup failed');
+    } finally {
+      setBackingUp(false);
     }
   }
 
@@ -128,13 +187,27 @@ export function DeviceDetailPage() {
         actions={
           canOperate && device ? (
             <>
+              {labEnabled && device.name === 'edge-cisco' && (
+                <>
+                  <Button variant="secondary" size="sm" onClick={() => void handleScenario('telnet')}>
+                    Lab: enable Telnet
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => void handleScenario('restore')}>
+                    Lab: restore SSH
+                  </Button>
+                </>
+              )}
+              <Button variant="secondary" size="sm" onClick={handleReachability} disabled={probing}>
+                <Activity size={13} strokeWidth={1.6} />
+                <span>{probing ? 'Probing...' : 'Reachability'}</span>
+              </Button>
               <Button variant="secondary" size="sm" onClick={handleTestSSH} disabled={testingSSH}>
                 <Terminal size={13} strokeWidth={1.6} />
                 <span>{testingSSH ? 'Testing...' : 'Test SSH'}</span>
               </Button>
-              <Button variant="primary" size="sm" onClick={handleBackupNow}>
+              <Button variant="primary" size="sm" onClick={handleBackupNow} disabled={backingUp}>
                 <Play size={13} strokeWidth={1.6} />
-                <span>Backup Now</span>
+                <span>{backingUp ? 'Backing up...' : 'Backup Now'}</span>
               </Button>
             </>
           ) : null
@@ -159,6 +232,16 @@ export function DeviceDetailPage() {
             <span className="text-[var(--fg-muted)]">Compliance</span>
             <ComplianceIndicator status={device.compliance_status} />
           </div>
+          {reach && (
+            <span
+              className="font-mono text-[12px] tabular-nums"
+              style={{ color: reach.reachable ? 'var(--ok)' : 'var(--err)' }}
+            >
+              {reach.reachable
+                ? `TCP ${reach.received}/${reach.sent}, loss ${reach.loss_percent.toFixed(0)}%, avg RTT ${reach.avg_rtt_ms.toFixed(2)}ms${reach.ssh_banner ? `, ${reach.ssh_banner}` : ''}`
+                : `Unreachable: ${reach.error ?? 'no response'}`}
+            </span>
+          )}
           {sshRes && (
             <span
               className="font-mono text-[12px] tabular-nums"

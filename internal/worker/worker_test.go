@@ -222,6 +222,19 @@ func TestExecutorWorkflowDedupDiffComplianceAndAuthFailFast(t *testing.T) {
 		t.Fatalf("expected fail-fast auth_failed call, got %+v", store.failCalls)
 	}
 
+	// 5. Empty output -> rejected without replacing the last good snapshot.
+	goodID := store.savedSnap.ID
+	driver.fetchFn = func(context.Context, collector.Target) (collector.Result, error) {
+		return collector.Result{RawConfig: "Building configuration...\n\n"}, nil
+	}
+	err = exec.ExecuteJob(context.Background(), &storage.BackupJob{ID: 5, DeviceID: devID, Attempt: 1, MaxAttempts: 3})
+	if !errors.Is(err, errEmptyConfig) || store.savedSnap.ID != goodID {
+		t.Fatalf("expected empty config rejection, got err=%v", err)
+	}
+	if last := store.failCalls[len(store.failCalls)-1]; last.code != "empty_config" || last.authFailed {
+		t.Fatalf("expected retryable empty_config failure, got %+v", last)
+	}
+
 	// Verify decrypted raw payload matches cfg2 verbatim (including volatile line!).
 	plain, err := exec.decryptSnapshot(store.savedSnap)
 	if err != nil {

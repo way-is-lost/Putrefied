@@ -12,6 +12,9 @@ It connects to routers and switches over SSH in **strictly read-only mode**, pul
 - **Section-Aware Compliance Auditing**: Runs linear-time RE2 regex rules across whole configs or individual vendor blocks (for example, checking every `line vty` block separately). Ships with starter security rules seeded once on first boot, a live rule tester, and TOML import/export.
 - **Durable Queue & Concurrent Workers**: PostgreSQL-backed job queue (`SELECT ... FOR UPDATE SKIP LOCKED`) with jittered scheduling, per-device locking, lease heartbeats, crash recovery, and fast-fail on SSH auth errors so bad credentials do not lock out device accounts.
 - **Role-Based Access Control & Audit Trail**: Local users (Argon2id password hashes + server-side HTTP-only sessions) with `admin`, `operator`, and `auditor` roles. Auditors see line-preserving `[REDACTED]` secret scrubbing on configs and diffs and receive `403 Forbidden` on `.cfg` downloads. Sensitive operations are logged to an append-only audit table.
+- **Network Map & IP Conflict Detection**: Reads interface addresses from the latest backups, joins devices that share a subnet, and reports any IPv4 address configured on two devices.
+- **Reachability Check**: Times three TCP handshakes to a device's SSH port and shows round-trip time, loss and the SSH banner, separating network faults from login faults.
+- **Login Protection**: Five failed logins for one user from one address trigger a five-minute block (`429` with `Retry-After`).
 - **Web Interface**: React + TypeScript SPA featuring a health dashboard, device inventory with CSV/JSON bulk import, snapshot viewer, split/unified diff viewer, compliance center, job history, user/audit administration, and multiple UI themes.
 
 ## Screenshots
@@ -56,6 +59,8 @@ Replace `transport input telnet` with `transport input ssh` in the sample and se
 | `mock-routers` | Optional lab service (`--profile lab`) simulating Cisco IOS, Arista EOS, Juniper Junos, and a timeout target over SSH. |
 
 ## Quick Start
+
+For a hosted or single-container demo with simulated routers, see the [demo guide](docs/DEMO.md).
 
 ### Requirements
 

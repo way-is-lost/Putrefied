@@ -42,6 +42,8 @@ type Executor struct {
 	logger     *slog.Logger
 }
 
+var errEmptyConfig = errors.New("device returned an empty configuration; previous backup kept")
+
 // NewExecutor constructs an Executor with its required dependencies.
 func NewExecutor(store JobStore, driver collector.Driver, keyRing *crypto.KeyRing, sshTimeout time.Duration, logger *slog.Logger) *Executor {
 	if sshTimeout <= 0 {
@@ -103,6 +105,12 @@ func (e *Executor) ExecuteJob(ctx context.Context, job *storage.BackupJob) error
 	})
 	if err != nil {
 		return e.failJob(ctx, job, err, collector.IsAuthError(err))
+	}
+
+	// A dropped session or a device error can yield empty output. Storing it would record a
+	// false "everything was deleted" change and hide the last good backup.
+	if strings.TrimSpace(collector.Normalize(device.Vendor, res.RawConfig)) == "" {
+		return e.failJob(ctx, job, errEmptyConfig, false)
 	}
 
 	now := time.Now().UTC()
@@ -213,7 +221,11 @@ func (e *Executor) failJob(ctx context.Context, job *storage.BackupJob, err erro
 	retryDelay := retryBackoff(job.Attempt)
 	msg := sanitizeErrorMessage(err)
 
-	if failErr := e.store.FailOrRetry(ctx, job.ID, errCode, msg, authFailed, retryDelay); failErr != nil {
+	// Record the failure even while shutting down, otherwise the job stays "running" until its lease expires.
+	recordCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+
+	if failErr := e.store.FailOrRetry(recordCtx, job.ID, errCode, msg, authFailed, retryDelay); failErr != nil {
 		return fmt.Errorf("record failure for job %d (%s): %w", job.ID, errCode, failErr)
 	}
 	return err
@@ -282,6 +294,8 @@ func classifyErrorCode(err error, authFailed bool) string {
 		return "auth_failed"
 	case errors.Is(err, collector.ErrTimeout) || errors.Is(err, context.DeadlineExceeded):
 		return "timeout"
+	case errors.Is(err, errEmptyConfig):
+		return "empty_config"
 	case errors.Is(err, collector.ErrUnsupportedVendor):
 		return "unsupported_vendor"
 	default:
@@ -306,9 +320,10 @@ func sanitizeErrorMessage(err error) string {
 	}
 	msg := err.Error()
 	if len(msg) > 512 {
-		return msg[:512]
+		msg = msg[:512]
 	}
-	return msg
+	// PostgreSQL text rejects NUL bytes and invalid UTF-8, both possible in raw device output.
+	return strings.ReplaceAll(strings.ToValidUTF8(msg, ""), "\x00", "")
 }
 
 func countLines(s string) int {

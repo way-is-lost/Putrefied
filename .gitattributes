@@ -1,0 +1,2 @@
+*.sh text eol=lf
+deploy/demo-configs/*.cfg text eol=lf

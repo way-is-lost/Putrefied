@@ -85,6 +85,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	if cfg.DemoMode {
+		if err := seedDemo(ctx, store, keyRing); err != nil {
+			logger.Error("demo seeding failed", "error", err)
+			os.Exit(1)
+		}
+	}
+
 	logger.Info("starting service",
 		"app", branding.AppName,
 		"version", branding.Version,
@@ -121,11 +128,14 @@ func main() {
 			SessionTTL:   cfg.SessionTTL,
 			CookieSecure: cfg.CookieSecure,
 			Logger:       logger,
+			WebDir:       cfg.WebDir,
+			LabConfigDir: cfg.LabConfigDir,
 		})
 		srv := &http.Server{
 			Addr:              cfg.HTTPAddr,
 			Handler:           apiSrv.Handler(),
 			ReadHeaderTimeout: 10 * time.Second,
+			IdleTimeout:       2 * time.Minute,
 		}
 		wg.Add(1)
 		go func() {
