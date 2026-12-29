@@ -204,3 +204,11 @@ testdata/configs/     Sample device configs mounted into mock-routers
 web/                  React + TypeScript + Vite + Tailwind CSS frontend
 docker-compose.yml    Full stack orchestration
 ```
+
+## Contributors
+
+| Member | Contributions |
+| :--- | :--- |
+| **Talha Rafiq** ([@way-is-lost](https://github.com/way-is-lost)) | Core system: SSH collection and mock routers, encrypted storage, PostgreSQL job queue, compliance engine, REST API with role-based access, React web interface, Docker Compose stack, Containerlab topology, and the original test suites and README |
+| **Sibghatullah** ([@sibghatullah99](https://github.com/sibghatullah99)) | Verification and measurement: virtual router lab for SSH, backup history and compliance recovery, API and database response-time tests, and the compliance walkthrough with screenshots |
+| **Usman Saleem** ([@usmansaliim](https://github.com/usmansaliim)) | Networking features and reliability: Network Map with duplicate IP detection, TCP reachability check, login rate limiting, backup and job queue fixes, and the hosted one-container demo with its guide |
