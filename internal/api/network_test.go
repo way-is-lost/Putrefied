@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -139,6 +140,23 @@ func TestSPAFallbackAndUnknownAPI(t *testing.T) {
 	} {
 		if rec := doReq(h, tc.method, tc.path, nil, "", ""); rec.Code != tc.want || strings.Contains(rec.Body.String(), "root:") {
 			t.Errorf("%s %s: got %d want %d", tc.method, tc.path, rec.Code, tc.want)
+		}
+	}
+}
+
+func TestCSRFBehindHostRewritingProxy(t *testing.T) {
+	srv, _, _ := newTestAPI(t)
+	for site, want := range map[string]int{"same-origin": 200, "cross-site": 403, "": 403} {
+		req := httptest.NewRequest(http.MethodPost, "http://localhost:8080/api/v1/auth/login",
+			strings.NewReader(`{"username":"admin_user","password":"SecretPass123!"}`))
+		req.Header.Set("Origin", "https://demo-8080.app.github.dev")
+		if site != "" {
+			req.Header.Set("Sec-Fetch-Site", site)
+		}
+		rec := httptest.NewRecorder()
+		srv.Handler().ServeHTTP(rec, req)
+		if rec.Code != want {
+			t.Errorf("Sec-Fetch-Site %q: got %d want %d", site, rec.Code, want)
 		}
 	}
 }

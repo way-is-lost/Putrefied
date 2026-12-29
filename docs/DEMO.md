@@ -2,7 +2,12 @@
 
 ## Run it
 
-**Render (free, hosted):** in Render choose **New > Blueprint**, select this repository and apply `render.yaml`.
+**GitHub Codespaces (hosted, no card needed):** on this repository choose **Code > Codespaces > Create codespace**.
+The demo builds and starts by itself. When the terminal prints `DEMO READY`, open port 8080 from the **Ports** tab.
+To share the link, right-click the port and set **Port Visibility** to **Public**. The username is `admin`; run
+`cat ~/.putrefied-demo-password` for the password. The Codespace stops when idle; reopening it starts the demo again.
+
+**Render (hosted, asks for a card even on the free plan):** choose **New > Blueprint** and apply `render.yaml`.
 The login is `admin`; the generated password is in the service's **Environment** tab as `INITIAL_ADMIN_PASS`.
 
 **Any Docker host:**
